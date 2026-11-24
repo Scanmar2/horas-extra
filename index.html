@@ -33,7 +33,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .hidden{display:none!important}
 
 /* controles */
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .btn{min-height:50px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:#000;font-weight:700;font-size:17px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.2}
 .btn-ghost{background:transparent;color:var(--ink);border-color:#555}
 .btn-red{background:var(--red);border-color:var(--red);color:#fff}
@@ -43,6 +43,11 @@ button{font:inherit;color:inherit}
 .btn:disabled{opacity:.45;cursor:default}
 .lnk{background:none;border:0;padding:6px 2px;color:var(--ink);cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:16px;min-height:44px}
 input,select{font:inherit;font-size:18px;color:var(--ink);background:var(--pnl);border:2px solid #444;border-radius:14px;min-height:52px;padding:0 14px;width:100%}
+input:not([type=checkbox]):not([type=radio]),select{-webkit-appearance:none;appearance:none}
+select{padding-right:44px;background:var(--pnl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f5f5f5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;text-overflow:ellipsis}
+input[type=date]{display:block;line-height:48px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
 input::placeholder{color:#7d7d7d}
 input[type=checkbox],input[type=radio]{width:24px;height:24px;min-height:0;accent-color:var(--red);margin:0;flex:none}
 input[type=date]{color-scheme:dark}
@@ -51,7 +56,7 @@ label.check{flex-direction:row;align-items:center;gap:12px;font-size:17px;color:
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 
 /* entrada */
-.login{min-height:100svh;display:grid;place-content:center;justify-items:center;gap:6px;padding:32px 20px;text-align:center}
+.login{min-height:100vh;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:6px;padding:32px 20px;text-align:center}
 .glyph{width:min(170px,44vw);height:auto;margin-bottom:8px}
 .g-off{fill:var(--off)}.g-on{fill:var(--red);animation:lit .4s both;animation-delay:calc(var(--i)*22ms)}
 .g-t{font:900 44px "Doto",monospace;fill:var(--ink)}
@@ -77,13 +82,17 @@ label.check{flex-direction:row;align-items:center;gap:12px;font-size:17px;color:
 .aviso{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#1a1a1a;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .demo-strip{margin:12px 0 0;padding:10px 14px;border:2px dashed #444;border-radius:14px;font-size:15px;color:var(--mut)}
 .acciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0 0}
+.acciones>:only-child{grid-column:1/-1}
 
 /* cifras */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 0}
 .st{padding:14px 16px;border:2px solid var(--line);border-radius:18px;display:flex;flex-direction:column;gap:2px}
-.st b{font-size:clamp(28px,6vw,36px);line-height:1.1}
+.st b{font-size:clamp(28px,6vw,36px);line-height:1.1;white-space:nowrap}
+.st b small{font-size:16px;font-weight:400;color:var(--mut)}
 .st .lbl{font-size:15px}
 .ayuda{margin:16px 0 0;font-size:16px;color:var(--mut);max-width:70ch}
+details.mas{margin:2px 0 0;font-size:16px;color:var(--mut);max-width:70ch}
+details.mas p{margin:0 0 4px}
 
 /* lista */
 .tools{display:flex;flex-wrap:wrap;gap:10px;padding:16px 0 4px;align-items:flex-end}
@@ -111,8 +120,9 @@ label.check{flex-direction:row;align-items:center;gap:12px;font-size:17px;color:
 .state .dot{font-size:28px;color:var(--ink);display:block;margin-bottom:14px}
 
 /* hojas */
+html:has(.ov){overflow:hidden}
 .ov{position:fixed;inset:0;background:rgba(0,0,0,.78);display:flex;justify-content:flex-end;z-index:20}
-.sheet{width:min(560px,100%);height:100%;overflow-y:auto;background:#080808;border-left:2px solid var(--line);padding:18px max(4vw,18px) 48px;display:flex;flex-direction:column;gap:18px}
+.sheet{width:min(560px,100%);height:100%;overflow-y:auto;overscroll-behavior:contain;background:#080808;border-left:2px solid var(--line);padding:18px max(4vw,18px) 48px;display:flex;flex-direction:column;gap:18px}
 .sh-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:sticky;top:-18px;background:#080808;padding:18px 0 10px;margin-top:-18px;z-index:1;border-bottom:2px solid var(--line)}
 .sh-h h2{font-size:24px;margin-top:2px;line-height:1.2}
 .sh-sum b{font-size:clamp(44px,12vw,60px);line-height:1}
@@ -162,10 +172,14 @@ label.check{flex-direction:row;align-items:center;gap:12px;font-size:17px;color:
 .ap-lista label{border-bottom:1px solid var(--line)}
 .ap-lista li:last-child label{border-bottom:0}
 .ap-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:6px 0;border-bottom:2px solid var(--line);font-size:17px}
+.st-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid var(--line);font-size:17px}
+.st-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.3}
+.st-tags{display:flex;flex-wrap:wrap;gap:4px}
 .st-hd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
 .st-cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:16px}
-.st-cands .mut{font-size:15px;white-space:nowrap}
+.st-c{flex:1;display:flex;flex-direction:column;line-height:1.3;padding:4px 0}
+.st-c .ap-n{flex:none}
+.st-cands .mut{font-size:15px}
 .st-out li{padding:12px 0;border-bottom:2px solid var(--line)}
 .st-out li:last-child{border-bottom:0}
 .st-row{display:flex;flex-direction:column;gap:2px;font-size:17px}
@@ -177,9 +191,12 @@ label.check{flex-direction:row;align-items:center;gap:12px;font-size:17px;color:
 .regla{padding:14px 16px;border-radius:16px;background:#141414;font-size:16px}
 .regla p{margin:0}
 .regla p+p{margin-top:6px}
-details summary{cursor:pointer;font-size:17px;min-height:44px;display:flex;align-items:center}
+details summary{cursor:pointer;font-size:17px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none;color:var(--ink)}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .2s;flex:none;margin:0 4px 0 2px}
+details[open]>summary::before{transform:rotate(45deg)}
 .ov.ov-top{z-index:30;justify-content:center;align-items:center}
-.ov.ov-top .sheet{height:auto;width:min(460px,calc(100% - 32px));border:2px solid var(--line);border-radius:22px}
+.ov.ov-top .sheet{height:auto;max-height:calc(100% - 32px);width:min(460px,calc(100% - 32px));border:2px solid var(--line);border-radius:22px}
 .dlg h2{font-size:21px}
 .dlg p{margin:0;color:var(--mut);font-size:17px}
 .row-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
@@ -193,6 +210,9 @@ details summary{cursor:pointer;font-size:17px;min-height:44px;display:flex;align
   body{font-size:17px}
   .top{padding-top:14px}
   .brand h1{font-size:clamp(24px,7.4vw,30px)}
+  .sub{font-size:15px;line-height:1.3}
+  .sub .sep{display:none}
+  .sub .rol{display:block}
   .periodo{padding:8px;gap:6px}
   .periodo .btn{padding:0;width:52px;font-size:24px}
   .periodo .w{display:none}
@@ -201,14 +221,23 @@ details summary{cursor:pointer;font-size:17px;min-height:44px;display:flex;align
   .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .st{padding:10px 10px;border-radius:14px}
   .st b{font-size:26px}
+  .st b small{font-size:15px}
   .st .lbl{font-size:14px;line-height:1.25}
   .r-val b{font-size:24px}
   .ov:not(.ov-top){align-items:flex-end}
-  .ov:not(.ov-top) .sheet{height:auto;max-height:94vh;border-left:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0}
+  .tools .ord{flex:1 1 100%}
+  .sheet{padding-left:14px;padding-right:14px}
+  .box{padding:14px}
+  .reparto li{flex-direction:column;gap:0}
+  .reparto li span:last-child{white-space:normal}
+  .ov:not(.ov-top) .sheet{height:auto;max-height:calc(100% - 16px);border-left:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0}
   .regs li{grid-template-columns:4.8em 3.8em minmax(0,1fr) auto;font-size:15px}
   .tchips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fest li{grid-template-columns:5.6em minmax(0,1fr)}
   .fest li .btn{grid-column:2/3;grid-row:auto;justify-self:start}
+}
+@media(max-width:420px){
+  .r-foot{flex-direction:column;gap:2px}
 }
 @media(prefers-reduced-motion:reduce){.g-on{animation:none}}
 </style>
@@ -583,7 +612,7 @@ function pintar() {
   <div class="wrap">
     <header class="top">
       <div class="brand"><span class="led" aria-hidden="true"></span>
-        <div><h1 class="dot">HORAS EXTRA</h1><p class="sub">${esc(CONFIG.UNIDAD)} · ${adm ? 'Administración' : 'Solo consulta'}</p></div></div>
+        <div><h1 class="dot">HORAS EXTRA</h1><p class="sub">${esc(CONFIG.UNIDAD)}<span class="sep"> · </span><span class="rol">${adm ? 'Administración' : 'Solo consulta'}</span></p></div></div>
       <button class="btn btn-ghost" data-a="salir">Salir</button>
     </header>
     <nav class="periodo" aria-label="Periodo">
@@ -602,9 +631,10 @@ function pintar() {
     <section class="stats" aria-label="Resumen del periodo">
       <div class="st"><span class="lbl">Objetivo por persona</span><b>${fmt(c.objetivo)} h</b></div>
       <div class="st"><span class="lbl">Media del equipo</span><b>${fmt(Math.round(c.media))} h</b></div>
-      <div class="st"><span class="lbl">Han llegado</span><b class="${c.llegados ? 'red' : ''}">${c.llegados} de ${c.activos.length}</b></div>
+      <div class="st"><span class="lbl">Han llegado</span><b class="${c.llegados ? 'red' : ''}">${c.llegados}<small> de ${c.activos.length}</small></b></div>
     </section>
-    <p class="ayuda">Cada línea son las horas extra de una persona en este periodo. Cuando se encienden los 40 puntos, ha llegado a las ${fmt(c.objetivo)} h. Debajo pone cuántos festivos y cuántos turnos de fin de semana que se cobran más (domingos de día y noches de viernes y sábado) ha hecho. Toca un nombre para ver el detalle.${pendientes ? ` Quedan ${plural(pendientes, 'festivo', 'festivos')} en el periodo.` : ''}</p>
+    <p class="ayuda">Cada línea son las horas extra de una persona en este periodo: con los 40 puntos encendidos, ha llegado a las ${fmt(c.objetivo)} h. Toca un nombre para ver el detalle.</p>
+    <details class="mas"><summary>Qué más pone en cada línea</summary><p>Debajo de los puntos pone cuántos festivos y cuántos turnos de fin de semana que se cobran más (domingos de día y noches de viernes y sábado) ha hecho en este periodo.${pendientes ? ` Quedan ${plural(pendientes, 'festivo', 'festivos')} en el periodo.` : ''}</p></details>
     <div class="tools">
       <label>Buscar un nombre<input id="buscar" type="search" value="${esc(S.q)}" autocomplete="off" placeholder="Escribe un nombre"></label>
       <label class="ord">Ordenar por<select id="orden">
@@ -955,14 +985,14 @@ function hojaSorteo(foco) {
         <div class="chips">${findes.map(f => `<button type="button" class="chip fes" data-a="st-plus" data-v="${f.fecha}" data-t="${f.turno}">+ ${fechaLarga(f.fecha)} · ${textoTurno(f.turno, TURNO[f.turno].h)}</button>`).join('')}</div>` : ''}
       ${proximos.length ? `<p class="small mut" style="margin-top:4px">O un festivo, con el turno de ${textoTurno(st.turnoSel, TURNO[st.turnoSel].h)}:</p>
         <div class="chips">${proximos.map(f => `<button type="button" class="chip fes" data-a="st-fes" data-v="${f.fecha}">+ ${fechaLarga(f.fecha)} · ${esc(f.nombre)}</button>`).join('')}</div>` : ''}
-      ${turnos.length ? `<ul class="st-list">${turnos.map(t => `<li><span>${fechaLarga(t.fecha)} ${etiquetas(t.fecha, t.horas, t.turno, c.fest)}</span><b>${textoTurno(t.turno, t.horas)}</b><button class="btn btn-ghost sm" data-a="st-del" data-k="${t.k}" aria-label="Quitar el turno de ${textoTurno(t.turno, t.horas)} del ${fechaLarga(t.fecha)}">Quitar</button></li>`).join('')}</ul>`
+      ${turnos.length ? `<ul class="st-list">${turnos.map(t => `<li><span class="st-t"><b>${fechaLarga(t.fecha)} · ${textoTurno(t.turno, t.horas)}</b>${etiquetas(t.fecha, t.horas, t.turno, c.fest) ? `<span class="st-tags">${etiquetas(t.fecha, t.horas, t.turno, c.fest)}</span>` : ''}</span><button class="btn btn-ghost sm" data-a="st-del" data-k="${t.k}" aria-label="Quitar el turno de ${textoTurno(t.turno, t.horas)} del ${fechaLarga(t.fecha)}">Quitar</button></li>`).join('')}</ul>`
                       : '<p class="small mut">Aún no hay turnos. Si un día hacen falta dos personas, añade el turno dos veces.</p>'}
     </section>
 
     <section class="box">
       <div class="st-hd"><h3><span class="paso">2</span>¿Quién puede hacerlos? (${st.cand.size} de ${activos.length})</h3>
         <span><button type="button" class="lnk" data-a="st-todos">Marcar todos</button> · <button type="button" class="lnk" data-a="st-ninguno">Ninguno</button></span></div>
-      ${activos.length ? `<ul class="st-cands">${activos.map(e => `<li><label class="check"><input type="checkbox" id="st-c-${e.id}" data-cand="${e.id}" ${st.cand.has(e.id) ? 'checked' : ''}><span class="ap-n">${esc(e.nombre)}</span><span class="mut">${fmt(e.h)} h · ${e.f} fest. · ${e.w} finde</span></label></li>`).join('')}</ul>`
+      ${activos.length ? `<ul class="st-cands">${activos.map(e => `<li><label class="check"><input type="checkbox" id="st-c-${e.id}" data-cand="${e.id}" ${st.cand.has(e.id) ? 'checked' : ''}><span class="st-c"><span class="ap-n">${esc(e.nombre)}</span><span class="mut">${fmt(e.h)} h · ${e.f} fest. · ${e.w} finde</span></span></label></li>`).join('')}</ul>`
                        : '<p class="small mut">Primero añade personas en «Ajustes y equipo».</p>'}
     </section>
 

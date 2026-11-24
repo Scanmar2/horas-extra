@@ -435,7 +435,7 @@ function traducir(e) {
 }
 class SupaBackend {
   async init() {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');
+    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
     const storage = { getItem: k => Store.get(k), setItem: (k, v) => Store.set(k, v), removeItem: k => Store.del(k) };
     this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
   }
@@ -529,8 +529,7 @@ function calc() {
   }
   const ws = new Map();
   for (const r of d.registros) if (tipoPlus(r.fecha, r.horas, r.turno)) ws.set(r.enfermero_id, (ws.get(r.enfermero_id) || 0) + 1);
-  const todos = d.enfermeros.map(e => ({ ...e, h: tot.get(e.id) || 0, f: fs.get(e.id)?.size || 0, fp: Number(d.previos?.[e.id] || 0),
-    w: ws.get(e.id) || 0, wp: Number(d.previos_finde?.[e.id] || 0) }));
+  const todos = d.enfermeros.map(e => ({ ...e, h: tot.get(e.id) || 0, f: fs.get(e.id)?.size || 0, w: ws.get(e.id) || 0 }));
   const activos = todos.filter(e => e.activo);
   const total = activos.reduce((a, e) => a + e.h, 0);
   return { objetivo, festivos, fest, todos, activos, total, media: activos.length ? total / activos.length : 0, llegados: activos.filter(e => r2(e.h) >= r2(objetivo)).length };
@@ -735,7 +734,6 @@ function hojaPersona(id, foco) {
       <h3>Turnos que se cobran más</h3>
       <p class="small" style="font-size:17px"><b>Festivos: ${fesHechos.length}.</b> ${fesHechos.length ? fesHechos.map(f => `${fechaCorta(f)} (${esc(c.fest.get(f))})`).join(', ') + '.' : ''}</p>
       <p class="small" style="font-size:17px"><b>Fin de semana: ${findes.length}.</b> ${findes.length ? findes.map(r => `${fechaCorta(r.fecha)} (${tipoPlus(r.fecha, r.horas, r.turno)})`).join(', ') + '.' : ''}</p>
-      <p class="small mut">El periodo anterior: ${plural(e.fp, 'festivo', 'festivos')} y ${plural(e.wp, 'turno', 'turnos')} de fin de semana.</p>
     </div>
     <div class="meses" role="img" aria-label="Horas por mes: ${orden.map(i => `${MESES[i]} ${fmt(meses[i])}`).join(', ')}">
       ${orden.map(i => `<div class="mes${i === mesHoy ? ' now' : ''}" title="${MESES[i]}: ${fmt(meses[i])} h"><div class="col"><span style="height:${(meses[i] / max * 100).toFixed(1)}%"></span></div><em>${MESES[i][0]}</em></div>`).join('')}
@@ -803,8 +801,8 @@ function hojaFestivos(foco) {
     </form>` : ''}
     <div class="box">
       <h3>Reparto de los turnos que se cobran más</h3>
-      <p class="small mut">Festivos, y turnos de fin de semana (domingo de día, noche de viernes y noche de sábado) de este periodo. De quien menos ha hecho a quien más. Entre paréntesis, los del periodo anterior.</p>
-      <ul class="reparto">${reparto.map(e => `<li><span>${esc(e.nombre)}</span><span>Festivos <b>${e.f}</b> (${e.fp}) · Fin de semana <b>${e.w}</b> (${e.wp})</span></li>`).join('')}</ul>
+      <p class="small mut">Festivos, y turnos de fin de semana (domingo de día, noche de viernes y noche de sábado) de este periodo. De quien menos ha hecho a quien más.</p>
+      <ul class="reparto">${reparto.map(e => `<li><span>${esc(e.nombre)}</span><span>Festivos <b>${e.f}</b> · Fin de semana <b>${e.w}</b></span></li>`).join('')}</ul>
     </div>
   `, foco);
 }
@@ -849,21 +847,19 @@ function hojaAjustes(foco) {
 /*  Reparto: los turnos se recorren por fecha (y, el mismo día, el más largo primero). Para cada turno:
       1. quedan fuera quien ya tiene turno ese día y, salvo que se permita, quien pasaría del objetivo;
       2. si el turno se cobra más (FESTIVO, o de FIN DE SEMANA: domingo de día, noche de viernes o de sábado),
-         solo siguen quienes menos turnos de ese tipo llevan este periodo y, si empatan, quienes menos
-         hicieron el periodo anterior (si es las dos cosas a la vez, cuentan los dos tipos);
+         solo siguen quienes menos turnos de ese tipo llevan ESTE periodo (los de periodos anteriores
+         no cuentan; si es las dos cosas a la vez, cuentan los dos tipos);
       3. "estricto": gana quien menos horas lleva; si hay empate, decide el azar.
          "ponderado": entre los que quedan, papeletas = (horas del que más lleva − las suyas) + 7;
       4. el turno se suma a esa persona (horas, festivo, fin de semana) antes de pasar al siguiente,
          para que el reparto se equilibre dentro del mismo sorteo.                                         */
 const CRITERIOS = {
-  f:  { v: x => x.f,  ahora: true,  txt: ['festivo', 'festivos'] },
-  w:  { v: x => x.w,  ahora: true,  txt: ['turno de fin de semana', 'turnos de fin de semana'] },
-  fp: { v: x => x.fp, ahora: false, txt: 'festivos' },
-  wp: { v: x => x.wp, ahora: false, txt: 'turnos de fin de semana' },
+  f: { v: x => x.f, txt: ['festivo', 'festivos'] },
+  w: { v: x => x.w, txt: ['turno de fin de semana', 'turnos de fin de semana'] },
 };
 function sortear() {
   const st = S.sorteo, c = calc();
-  const info = new Map([...st.cand].map(id => { const e = c.todos.find(x => x.id === id); return [id, { h: e?.h || 0, f: e?.f || 0, fp: e?.fp || 0, w: e?.w || 0, wp: e?.wp || 0 }]; }));
+  const info = new Map([...st.cand].map(id => { const e = c.todos.find(x => x.id === id); return [id, { h: e?.h || 0, f: e?.f || 0, w: e?.w || 0 }]; }));
   const porDia = new Map(), filas = [], lista = ids => ids.length <= 4 ? ids.map(nombreDe).join(', ') : `${ids.length} personas`;
   const turnos = [...st.turnos].sort((a, b) => a.fecha.localeCompare(b.fecha) || b.horas - a.horas);
   for (const t of turnos) {
@@ -878,15 +874,14 @@ function sortear() {
       filas.push({ ...t, festivo, plus, id: null, motivo: libres.length ? `Nadie puede hacerlo sin pasar de ${fmt(c.objetivo)} h` : 'Todos los candidatos tienen ya un turno ese día' });
       continue;
     }
-    const claves = [...(festivo ? ['f'] : []), ...(plus ? ['w'] : []), ...(festivo ? ['fp'] : []), ...(plus ? ['wp'] : [])];
+    const claves = [...(festivo ? ['f'] : []), ...(plus ? ['w'] : [])];
     const partes = []; let pool = elegibles;
     if (elegibles.length === 1) partes.push('Única persona disponible');
     else for (const k of claves) {
       if (pool.length < 2) break;
       const cr = CRITERIOS[k], min = Math.min(...pool.map(i => cr.v(info.get(i)))), con = pool.filter(i => cr.v(info.get(i)) === min);
-      if (cr.ahora) partes.push(con.length === pool.length ? `todos llevan ${plural(min, ...cr.txt)}`
+      partes.push(con.length === pool.length ? `todos llevan ${plural(min, ...cr.txt)}`
         : con.length === 1 ? `es quien menos ${cr.txt[1]} lleva (${min})` : `está entre quienes menos ${cr.txt[1]} llevan (${min})`);
-      else if (con.length < pool.length) partes.push(`hizo menos ${cr.txt} el periodo anterior (${min})`);
       pool = con;
     }
     let id;
@@ -916,7 +911,7 @@ function sortear() {
 function textoSorteo(r) {
   return [`Turnos a cubrir · sorteo del ${r.cuando.toLocaleDateString('es-ES')}`, '',
     ...r.filas.map(f => `${fechaLarga(f.fecha)} · ${textoTurno(f.turno, f.horas)}${f.festivo ? `, festivo (${f.festivo})` : ''}${f.plus ? ', se cobra más' : ''} → ${f.id ? nombreDe(f.id) : 'sin asignar'}`), '',
-    'Criterio: cada turno va a quien menos horas lleva. Los que se cobran más (festivos, domingos de día y noches de viernes y sábado) van primero a quien menos de ese tipo ha hecho. Los empates los decide el azar.'].join('\n');
+    'Criterio: cada turno va a quien menos horas lleva. Los que se cobran más (festivos, domingos de día y noches de viernes y sábado) van primero a quien menos de ese tipo ha hecho en este periodo. Los empates los decide el azar.'].join('\n');
 }
 
 // Próximos turnos de fin de semana que se cobran más (para añadirlos al sorteo con un toque).
@@ -945,7 +940,7 @@ function hojaSorteo(foco) {
   montarHoja(`
     ${cabecera('Sortear turnos', `Periodo ${nombreP(S.per)}`)}
     <div class="regla"><p><b>Cómo se reparte:</b> cada turno va a quien menos horas lleva.</p>
-      <p>Los turnos que <b>se cobran más</b> (festivos, domingos de día y noches de viernes y de sábado) van primero a quien menos turnos de ese tipo ha hecho este periodo (y, si empatan, el anterior). Si aun así hay empate, decide el azar.</p>
+      <p>Los turnos que <b>se cobran más</b> (festivos, domingos de día y noches de viernes y de sábado) van primero a quien menos turnos de ese tipo ha hecho este periodo; lo de periodos anteriores no cuenta. Si empatan, va quien menos horas lleva, y si aun así hay empate, decide el azar.</p>
       <p>Nadie recibe dos turnos el mismo día ni pasa de ${fmt(c.objetivo)} h. Nada se apunta hasta que pulses «Apuntar estos turnos».</p></div>
 
     <section class="box">

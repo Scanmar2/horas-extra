@@ -149,7 +149,7 @@ html:has(.ov){overflow:hidden}
 .mes .col span{width:8px;background:radial-gradient(circle,var(--ink) 2.3px,transparent 2.7px) center bottom/8px 8px repeat-y}
 .mes.now em{color:var(--red2);font-weight:700}
 .mes em{font-style:normal}
-.regs,.fest,.st-list,.st-out,.st-cands,.ap-lista,.reparto{list-style:none;margin:0;padding:0}
+.regs,.fest,.ap-lista,.reparto,.tl,.cands,.res-grid{list-style:none;margin:0;padding:0}
 .regs li{display:grid;grid-template-columns:5.2em 4.2em minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 0;border-bottom:2px solid var(--line);font-size:16px;min-height:56px}
 .regs li.empty{display:block;padding:20px 0;border:0}
 .regs .r-f{color:var(--mut);white-space:nowrap}
@@ -172,22 +172,81 @@ html:has(.ov){overflow:hidden}
 .ap-lista label{border-bottom:1px solid var(--line)}
 .ap-lista li:last-child label{border-bottom:0}
 .ap-n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.st-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:2px solid var(--line);font-size:17px}
-.st-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.3}
 .st-tags{display:flex;flex-wrap:wrap;gap:4px}
 .st-hd{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
-.st-cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:16px}
-.st-c{flex:1;display:flex;flex-direction:column;line-height:1.3;padding:4px 0}
-.st-c .ap-n{flex:none}
-.st-cands .mut{font-size:15px}
-.st-out li{padding:12px 0;border-bottom:2px solid var(--line)}
-.st-out li:last-child{border-bottom:0}
-.st-row{display:flex;flex-direction:column;gap:2px;font-size:17px}
-.st-row b{font-size:19px}
-.st-out li.none b{color:var(--red2)}
-.st-out p{margin:4px 0 0}
-.st-res{border-color:#666;scroll-margin-top:80px}
+.st-res{border-color:#666;scroll-margin-top:96px}
 .st-res:focus{outline:none}
+
+/* página del sorteo */
+.ov.pagina{background:var(--bg) radial-gradient(#161616 1px,transparent 1.3px) 0 0/14px 14px;justify-content:center}
+.ov.pagina .sheet{width:100%;height:100%;max-height:none;border:0;border-radius:0;background:transparent;padding:0;gap:0;display:block}
+.pg{max-width:1240px;margin:0 auto;padding:0 max(3vw,16px);display:flex;flex-direction:column;gap:18px}
+.pg-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:16px;padding:14px 0 12px;background:#000;border-bottom:2px solid var(--line)}
+.pg-h h2{font-size:clamp(30px,5vw,42px)}
+.pg-h .lbl{margin:2px 0 0}
+.pg-h .btn,.pg-bar .btn{white-space:nowrap}
+.pg-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:18px;align-items:start}
+.pg-col{display:flex;flex-direction:column;gap:18px}
+.pg-guia{margin:0;font-size:17px}
+.cal-nav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.cal-nav .btn{width:52px;padding:0;font-size:24px}
+.cal-nav b{text-align:center;font-size:21px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.cal-dow{text-align:center;font-size:15px;font-weight:700;color:var(--mut)}
+.cd{position:relative;min-height:86px;padding:7px;border:2px solid var(--line);border-radius:12px;background:#0b0b0b;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;cursor:pointer;font:inherit}
+.cd:hover{border-color:#777}
+.cd.fin{background:#151515}
+.cd.on{border-color:var(--ink);background:#222}
+.cd.pas{opacity:.5}
+.cd.vacio{visibility:hidden}
+.cd-n{font-size:18px;font-weight:700;line-height:1}
+.cd.hoy .cd-n{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+.cd.fest .cd-n{color:var(--red2)}
+.cd-f{max-width:100%;font-size:13px;line-height:1.15;color:var(--red2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cd-plus{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.cd-b{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}
+.bd{padding:3px 7px;border-radius:999px;background:var(--ink);color:#000;font-size:14px;font-weight:700;line-height:1}
+.bd.plus{background:var(--red);color:#fff}
+.cal-ley{margin:0;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:15px;color:var(--mut)}
+.cal-ley .cd-plus{position:static;display:inline-block;margin-right:8px;vertical-align:1px}
+.tl li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;padding:10px 0;border-bottom:2px solid var(--line)}
+.tl li:last-child{border-bottom:0}
+.tl-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.3}
+.tl-c{display:flex;align-items:center;gap:6px}
+.tl-c .lbl{margin-right:2px}
+.tl-c output{min-width:1.4em;text-align:center;font-size:19px;font-weight:700}
+.mini{width:44px;height:44px;border-radius:12px;border:2px solid #555;background:transparent;font-size:22px;font-weight:700;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
+.mini:disabled{opacity:.35;cursor:default}
+.cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+label.cand{flex-direction:row;align-items:flex-start;gap:10px;height:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;color:var(--ink);cursor:pointer}
+label.cand:has(input:checked){border-color:var(--ink);background:#181818}
+.cand input{margin-top:1px}
+.cand-t{flex:1;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.cand-t b{font-size:17px;overflow-wrap:anywhere}
+.cand-t .mut{font-size:15px}
+.hb{height:6px;margin-top:5px;border-radius:3px;background:var(--off);overflow:hidden}
+.hb i{display:block;height:100%;background:var(--ink)}
+.opc{display:flex;flex-direction:column;padding-top:4px}
+.regla-d{gap:0}
+.regla-d[open]{gap:10px}
+.res-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.rc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px;border:2px solid var(--line);border-radius:16px;background:#0b0b0b;animation:rise .4s both;animation-delay:calc(var(--i)*70ms)}
+.rc.none{border-color:var(--red)}
+.rc-w{font-size:16px;color:var(--mut)}
+.rc-n{font-size:25px;line-height:1.15}
+.rc.none .rc-n{color:var(--red2)}
+.rc p{margin:0;font-size:15px;color:var(--mut)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.pg-bar{position:sticky;bottom:0;z-index:3;padding:22px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 36%)}
+.pg-bar-in{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 18px;border:2px solid #444;border-radius:20px;background:#0b0b0b}
+.pg-bar p{margin:0;font-size:17px;color:var(--mut)}
+.pg-bar p b{color:var(--ink)}
+.pg-bar .btn{min-width:200px}
+.ok-msg{margin:0;padding:10px 14px;border-radius:12px;background:#0f2a1c;color:var(--ok);font-weight:700;font-size:16px}
+.ok-msg.err-msg{background:#2a0f0f;color:var(--red2)}
+.res-grid.deshecho .rc{opacity:.45;animation:none}
+.res-grid.deshecho .rc-n{text-decoration:line-through}
+@media(max-width:980px){.pg-grid{grid-template-columns:minmax(0,1fr)}}
 .regla{padding:14px 16px;border-radius:16px;background:#141414;font-size:16px}
 .regla p{margin:0}
 .regla p+p{margin-top:6px}
@@ -198,10 +257,24 @@ details[open]>summary::before{transform:rotate(45deg)}
 .ov.ov-top{z-index:30;justify-content:center;align-items:center}
 .ov.ov-top .sheet{height:auto;max-height:calc(100% - 32px);width:min(460px,calc(100% - 32px));border:2px solid var(--line);border-radius:22px}
 .dlg h2{font-size:21px}
+.clave-g{margin:0;padding:14px;border-radius:14px;background:#141414;border:2px dashed #555;text-align:center;font:900 clamp(26px,7vw,34px)/1.2 "Doto",ui-monospace,monospace;letter-spacing:.06em;color:var(--ink)!important}
+.msg-prev{margin:0;padding:12px 14px;border-left:3px solid var(--red);background:#101010;font-size:15px!important;overflow-wrap:anywhere}
+.yo{display:flex;flex-direction:column;gap:18px;margin:20px 0 0}
+.yo>.lbl{margin:0 0 -16px}
+.yo h2{font-size:clamp(26px,6vw,34px);line-height:1.15}
+.cmp-box{margin:0}
+.cmp{width:100%;border-collapse:collapse;font-size:17px}
+.cmp th,.cmp td{padding:10px 8px;border-bottom:2px solid var(--line);text-align:right}
+.cmp th:first-child{text-align:left;font-weight:400;color:var(--mut)}
+.cmp thead th{font-size:15px;color:var(--mut);font-weight:700}
+.cmp td{font-size:22px;font-weight:700}
+.cmp td+td{color:var(--mut)}
+.cmp tr:last-child th,.cmp tr:last-child td{border-bottom:0}
 .dlg p{margin:0;color:var(--mut);font-size:17px}
 .row-btns{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#000;padding:10px 12px 10px 20px;border-radius:18px;font-size:17px;font-weight:700;z-index:40;width:max-content;max-width:calc(100% - 24px);box-shadow:0 6px 30px #000;display:flex;align-items:center;gap:12px}
 .toast[hidden]{display:none}
+html:has(.ov.pagina) .toast{bottom:calc(118px + env(safe-area-inset-bottom))}
 .toast.err{background:var(--red);color:#fff}
 .toast button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #000;background:#000;color:#fff;font-weight:700;cursor:pointer;flex:none}
 .toast:not(:has(button:not([hidden]))){padding-right:20px}
@@ -224,22 +297,42 @@ details[open]>summary::before{transform:rotate(45deg)}
   .st b small{font-size:15px}
   .st .lbl{font-size:14px;line-height:1.25}
   .r-val b{font-size:24px}
-  .ov:not(.ov-top){align-items:flex-end}
+  .ov:not(.ov-top):not(.pagina){align-items:flex-end}
   .tools .ord{flex:1 1 100%}
   .sheet{padding-left:14px;padding-right:14px}
   .box{padding:14px}
   .reparto li{flex-direction:column;gap:0}
   .reparto li span:last-child{white-space:normal}
-  .ov:not(.ov-top) .sheet{height:auto;max-height:calc(100% - 16px);border-left:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0}
+  .ov:not(.ov-top):not(.pagina) .sheet{height:auto;max-height:calc(100% - 16px);border-left:0;border-top:2px solid var(--line);border-radius:22px 22px 0 0}
   .regs li{grid-template-columns:4.8em 3.8em minmax(0,1fr) auto;font-size:15px}
   .tchips{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fest li{grid-template-columns:5.6em minmax(0,1fr)}
   .fest li .btn{grid-column:2/3;grid-row:auto;justify-self:start}
+  .pg{gap:14px;padding:0 12px}
+  .pg-cal{padding:12px 10px}
+  .pg-h{gap:12px;padding:10px 0}
+  .pg-h h2{font-size:28px}
+  .pg-h .lbl{font-size:14px;line-height:1.3}
+  .pg-nota{display:none}
+  .pg-guia{font-size:16px}
+  .cal{gap:3px}
+  .cal-dow{font-size:14px}
+  .cd{min-height:58px;padding:5px 4px;border-radius:10px;gap:2px}
+  .cd-n{font-size:16px}
+  .cd-f{display:none}
+  .cd-plus{top:5px;right:5px;width:7px;height:7px}
+  .bd{padding:2px 4px;font-size:12px}
+  .cands{grid-template-columns:minmax(0,1fr)}
+  .rc-n{font-size:22px}
+  .pg-bar{padding-top:16px}
+  .pg-bar-in{padding:6px 6px 6px 14px}
+  .pg-bar p{font-size:15px;line-height:1.3}
+  .pg-bar .btn{min-width:0;padding:8px 20px}
 }
 @media(max-width:420px){
   .r-foot{flex-direction:column;gap:2px}
 }
-@media(prefers-reduced-motion:reduce){.g-on{animation:none}}
+@media(prefers-reduced-motion:reduce){.g-on,.rc{animation:none}}
 </style>
 </head>
 <body>
@@ -342,11 +435,18 @@ function calendarioDe(y) {
   else if (!domingo('10-07')) add(`${y}-10-07`, 'Virgen del Rosario (local)');
   return { revisado: false, lista: L.sort((a, b) => a.fecha.localeCompare(b.fecha)) };
 }
+// Días que en la unidad se cobran como festivo (todos los turnos), aunque no sean festivos oficiales.
+// Van en la app, no en la base de datos: cuentan cada año sin hacer nada y no se pierden al poner el calendario oficial.
+const ESPECIALES = [['12-24', 'Nochebuena'], ['12-31', 'Nochevieja'], ['01-05', 'Víspera de Reyes']];
 function festivosDelPeriodo(d, p) {
   const cargados = new Set((d.calendarios || []).map(c => c.anio));
   const lista = (d.festivos || []).map(f => ({ fecha: f.fecha, nombre: f.nombre }));
   for (const y of [p, p + 1]) if (!cargados.has(y))
     for (const f of calendarioDe(y).lista) if (!lista.some(x => x.fecha === f.fecha)) lista.push({ ...f, provisional: true });
+  for (const y of [p, p + 1]) for (const [md, nombre] of ESPECIALES) {
+    const fecha = `${y}-${md}`, ya = lista.find(x => x.fecha === fecha);
+    if (ya) ya.especial = true; else lista.push({ fecha, nombre, especial: true });
+  }
   return lista.filter(f => enPeriodo(f.fecha, p)).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
@@ -358,14 +458,24 @@ const Store = {
   del(k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch {} },
 };
 
+// ---------- claves personales ----------
+// 12 signos al azar de un alfabeto de 32 sin 0/O ni 1/I (unos 60 bits), escritos como XXXX-XXXX-XXXX.
+// En Supabase las genera la base de datos; aquí solo las usa la demo.
+const normClave = k => String(k || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+function nuevaClave() {
+  const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', b = new Uint8Array(12); crypto.getRandomValues(b);
+  const s = [...b].map(x => A[x % 32]).join(''); return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
+}
+const DEMO_CLAVE = 'ANAC-2026-DEMO';
+
 // =====================================================================
 //  BACKEND DEMO  ·  mismas operaciones que Supabase, en este navegador
 // =====================================================================
 class DemoBackend {
   constructor() {
-    this.demo = true; this.KEY = 'hx-demo-v4';
+    this.demo = true; this.KEY = 'hx-demo-v5';
     let db = null; try { db = JSON.parse(localStorage.getItem(this.KEY)); } catch {}
-    this.db = db && db.v === 4 ? db : this.semilla();
+    this.db = db && db.v === 5 ? db : this.semilla();
     this.guardar();
   }
   guardar() { try { localStorage.setItem(this.KEY, JSON.stringify(this.db)); } catch {} }
@@ -398,26 +508,34 @@ class DemoBackend {
     generar(PERIODO_ACTUAL - 1, 1);
     const trans = (deIso(isoHoy()) - deIso(iniP(PERIODO_ACTUAL))) / 864e5 / 365;
     generar(PERIODO_ACTUAL, Math.min(1.05, Math.max(0.08, trans / 0.81)));
-    return { v: 4, next: id + 100, enfermeros, registros, festivos, calendarios, topes: [{ anio: PERIODO_ACTUAL - 1, horas: OBJETIVO_DEF }], claves: { admin: 'admin1234', lector: 'lectura1234' } };
+    return { v: 5, next: id + 100, enfermeros, registros, festivos, calendarios, topes: [{ anio: PERIODO_ACTUAL - 1, horas: OBJETIVO_DEF }], claves: { admin: 'admin1234' },
+      personales: { 1: { clave: normClave(DEMO_CLAVE), creada: new Date().toISOString() } } };
   }
   admin() { if (this.rol !== 'admin') throw new Error('Solo administración'); }
-  async restore() { const r = Store.get('hx-demo-rol'); this.rol = (r === 'admin' || r === 'lector') ? r : null; return this.rol; }
+  quien(clave) {   // id de la persona (activa) a la que pertenece una clave personal
+    const k = normClave(clave), e = Object.entries(this.db.personales || {}).find(([, v]) => v.clave === k);
+    return e && this.db.enfermeros.some(x => x.id === Number(e[0]) && x.activo) ? Number(e[0]) : null;
+  }
+  async restore() {
+    const r = Store.get('hx-demo-rol');
+    if (r === 'admin') this.rol = 'admin';
+    else if (r === 'persona' && (this.yo = this.quien(Store.get('hx-clave')))) this.rol = 'persona';
+    else this.rol = null;
+    return this.rol;
+  }
   async login(clave, recordar) {
     await sleep(300); Store.remember = recordar;
-    const rol = clave === this.db.claves.lector ? 'lector' : clave === this.db.claves.admin ? 'admin' : null;
+    const yo = this.quien(clave), rol = clave === this.db.claves.admin ? 'admin' : yo ? 'persona' : null;
     if (!rol) throw new ClaveError('Esa clave no es correcta. Compruébala y vuelve a probar.');
-    Store.del('hx-demo-rol'); Store.set('hx-demo-rol', rol); this.rol = rol; return rol;
+    Store.del('hx-demo-rol'); Store.set('hx-demo-rol', rol); Store.del('hx-clave'); if (yo) Store.set('hx-clave', clave);
+    this.rol = rol; this.yo = yo; return rol;
   }
-  async logout() { Store.del('hx-demo-rol'); this.rol = null; }
+  async logout() { Store.del('hx-demo-rol'); Store.del('hx-clave'); this.rol = null; this.yo = null; }
   async load(p) {
-    await sleep(120); const d = this.db, adm = this.rol === 'admin';
+    await sleep(120);
+    if (this.rol === 'persona') return this.loadPersona(p);
+    const d = this.db, adm = this.rol === 'admin';
     const enf = d.enfermeros.filter(e => adm || e.activo), ids = new Set(enf.map(e => e.id));
-    const fest = new Set(d.festivos.map(f => f.fecha)), previos = {};
-    const previosFinde = {};
-    for (const r of d.registros) if (ids.has(r.enfermero_id) && enPeriodo(r.fecha, p - 1)) {
-      if (fest.has(r.fecha)) (previos[r.enfermero_id] ||= new Set()).add(r.fecha);
-      if (tipoPlus(r.fecha, r.horas, r.turno)) previosFinde[r.enfermero_id] = (previosFinde[r.enfermero_id] || 0) + 1;
-    }
     const topes = d.topes.filter(t => t.anio <= p).sort((a, b) => b.anio - a.anio)[0] || d.topes.filter(t => t.anio > p).sort((a, b) => a.anio - b.anio)[0];
     return {
       tope: topes?.horas ?? null,
@@ -425,10 +543,34 @@ class DemoBackend {
       registros: d.registros.filter(r => ids.has(r.enfermero_id) && enPeriodo(r.fecha, p)).map(r => ({ ...r })),
       festivos: d.festivos.filter(f => enPeriodo(f.fecha, p)).map(f => ({ ...f })),
       calendarios: Object.entries(d.calendarios).map(([anio, revisado]) => ({ anio: Number(anio), revisado })).filter(c => c.anio >= p - 1 && c.anio <= p + 1),
-      previos: Object.fromEntries(Object.entries(previos).map(([k, v]) => [k, v.size])),
-      previos_finde: previosFinde,
+      claves: Object.fromEntries(Object.entries(d.personales || {}).map(([k, v]) => [k, v.creada])),
     };
   }
+  // Lo mismo que panel_personal() en Supabase: solo los datos de esa persona y medias del equipo sin nombres.
+  loadPersona(p) {
+    const d = this.db, yo = this.quien(Store.get('hx-clave'));
+    if (!yo) throw new SesionError('Tu clave personal ya no vale. Pide una nueva a quien administra la app.');
+    const activos = d.enfermeros.filter(e => e.activo), fest = new Set(d.festivos.map(f => f.fecha));
+    const esFest = f => fest.has(f) || ESPECIALES.some(([md]) => f.slice(5) === md);
+    const topes = d.topes.filter(t => t.anio <= p).sort((a, b) => b.anio - a.anio)[0] || d.topes.filter(t => t.anio > p).sort((a, b) => a.anio - b.anio)[0];
+    const tope = topes?.horas ?? null, obj = tope ?? OBJETIVO_DEF;
+    const per = activos.map(e => { const rs = d.registros.filter(r => r.enfermero_id === e.id && enPeriodo(r.fecha, p));
+      return { h: rs.reduce((s, r) => s + Number(r.horas), 0), f: new Set(rs.filter(r => esFest(r.fecha)).map(r => r.fecha)).size, w: rs.filter(r => tipoPlus(r.fecha, r.horas, r.turno)).length }; });
+    const media = k => Math.round(per.reduce((s, x) => s + x[k], 0) / per.length * 10) / 10;
+    return {
+      anio: p, yo, tope,
+      enfermeros: d.enfermeros.filter(e => e.id === yo).map(e => ({ ...e })),
+      registros: d.registros.filter(r => r.enfermero_id === yo && enPeriodo(r.fecha, p)).map(r => ({ ...r })),
+      festivos: d.festivos.filter(f => enPeriodo(f.fecha, p)).map(f => ({ ...f })),
+      calendarios: Object.entries(d.calendarios).map(([anio, revisado]) => ({ anio: Number(anio), revisado })).filter(c => c.anio >= p - 1 && c.anio <= p + 1),
+      equipo: per.length >= 3 ? { personas: per.length, media_h: media('h'), media_f: media('f'), media_w: media('w'), llegados: per.filter(x => r2(x.h) >= r2(obj)).length } : null,
+    };
+  }
+  async createPersonalKey(id) {
+    this.admin(); if (!this.db.enfermeros.some(e => e.id === id && e.activo)) throw new Error('Esa persona no existe o está archivada');
+    const k = nuevaClave(); (this.db.personales ||= {})[id] = { clave: normClave(k), creada: new Date().toISOString() }; this.guardar(); return k;
+  }
+  async removePersonalKey(id) { this.admin(); delete (this.db.personales || {})[id]; this.guardar(); }
   async addNurse(nombre) { this.admin(); this.db.enfermeros.push({ id: this.db.next++, nombre, activo: true }); this.guardar(); }
   async renameNurse(id, nombre) { this.admin(); this.db.enfermeros.find(e => e.id === id).nombre = nombre; this.guardar(); }
   async setActive(id, activo) { this.admin(); this.db.enfermeros.find(e => e.id === id).activo = activo; this.guardar(); }
@@ -436,8 +578,7 @@ class DemoBackend {
   async addEntries(lista) { this.admin(); const ids = lista.map(r => { const id = this.db.next++; this.db.registros.push({ id, ...r }); return id; }); this.guardar(); return ids; }
   async deleteEntries(ids) { this.admin(); const s = new Set(ids); this.db.registros = this.db.registros.filter(r => !s.has(r.id)); this.guardar(); }
   async setTope(anio, horas) { this.admin(); this.db.topes = this.db.topes.filter(t => t.anio !== anio).concat({ anio, horas }); this.guardar(); }
-  async changeReaderKey(k) { this.admin(); if (k === this.db.claves.admin) throw new Error('Debe ser distinta de la clave de administración'); this.db.claves.lector = k; this.guardar(); }
-  async changeAdminKey(k) { this.admin(); if (k === this.db.claves.lector) throw new Error('Debe ser distinta de la clave de consulta'); this.db.claves.admin = k; this.guardar(); }
+  async changeAdminKey(k) { this.admin(); if (this.quien(k)) throw new Error('Debe ser distinta de las claves personales'); this.db.claves.admin = k; this.guardar(); }
   async saveCalendar(anio, lista, revisado) { this.admin(); for (const f of lista) if (!this.db.festivos.some(x => x.fecha === f.fecha)) this.db.festivos.push({ ...f }); this.db.calendarios[anio] = revisado; this.guardar(); }
   async replaceCalendar(anio, lista, revisado) { this.admin(); this.db.festivos = this.db.festivos.filter(f => !f.fecha.startsWith(anio + '-')).concat(lista.map(f => ({ ...f }))); this.db.calendarios[anio] = revisado; this.guardar(); }
   async addFestivo(fecha, nombre) { this.admin(); this.db.festivos = this.db.festivos.filter(f => f.fecha !== fecha).concat({ fecha, nombre }); this.guardar(); }
@@ -460,6 +601,7 @@ function traducir(e) {
   if (/reauthentication|recent/i.test(m)) return new Error('Por seguridad, sal y vuelve a entrar antes de cambiar tu clave.');
   if (/should be different|same password/i.test(m)) return new Error('La clave nueva debe ser distinta de la actual.');
   if (/weak|at least|characters/i.test(m)) return new Error('La clave es demasiado corta o fácil.');
+  if (e?.code === 'PGRST202' || /could not find the function/i.test(m)) return new Error('Falta actualizar la base de datos: ejecuta el nuevo supabase.sql en Supabase.');
   return new Error(m);
 }
 class SupaBackend {
@@ -476,18 +618,19 @@ class SupaBackend {
       await this.sb.auth.signOut({ scope: 'local' });
     }
     const k = Store.get('hx-clave');
-    if (k) { this.clave = k; this.rol = 'lector'; return 'lector'; }
+    if (k) { this.clave = k; this.rol = 'persona'; return 'persona'; }
     return null;
   }
   async login(clave, recordar) {
     if (!this.sb) throw new Error('No se pudo cargar la conexión con Supabase. Recarga la página.');
     Store.remember = recordar;
-    // 1) ¿Es la clave de consulta? (se comprueba dentro de la base de datos)
-    const r = await this.sb.rpc('panel_lectura', { p_clave: clave, p_anio: PERIODO_ACTUAL });
-    if (!r.error) { Store.del('hx-clave'); Store.set('hx-clave', clave); this.clave = clave; this.rol = 'lector'; return 'lector'; }
-    if (!esClaveMala(r.error)) throw traducir(r.error);
+    // 1) ¿Es la clave personal de alguien? (se comprueba dentro de la base de datos)
+    const r = await this.sb.rpc('panel_personal', { p_clave: clave, p_anio: PERIODO_ACTUAL });
+    if (!r.error) { Store.del('hx-clave'); Store.set('hx-clave', clave); this.clave = clave; this.rol = 'persona'; return 'persona'; }
+    const sinActualizar = r.error.code === 'PGRST202';      // base de datos de una versión anterior
+    if (!esClaveMala(r.error) && !sinActualizar) throw traducir(r.error);
     // 2) ¿Es la contraseña de la cuenta de administración?
-    const mala = new ClaveError('Esa clave no es correcta. Compruébala y vuelve a probar.');
+    const mala = sinActualizar ? traducir(r.error) : new ClaveError('Esa clave no es correcta. Compruébala y vuelve a probar.');
     if (!CONFIG.ADMIN_EMAIL) throw mala;
     const a = await this.sb.auth.signInWithPassword({ email: CONFIG.ADMIN_EMAIL, password: clave });
     if (a.error) { if (a.error.status === 400 || /invalid/i.test(a.error.message)) throw mala; throw traducir(a.error); }
@@ -502,9 +645,9 @@ class SupaBackend {
   async load(p) {
     const r = this.rol === 'admin'
       ? await this.sb.rpc('panel_admin', { p_anio: p })
-      : await this.sb.rpc('panel_lectura', { p_clave: this.clave, p_anio: p });
+      : await this.sb.rpc('panel_personal', { p_clave: this.clave, p_anio: p });
     if (r.error) {
-      if (esClaveMala(r.error)) throw new SesionError('La clave de consulta ha cambiado. Pide la nueva a quien administra la app.');
+      if (esClaveMala(r.error)) throw new SesionError('Tu clave personal ya no vale. Pide una nueva a quien administra la app.');
       if (r.error.code === '42501' || /jwt/i.test(r.error.message || '')) throw new SesionError('La sesión ha caducado. Vuelve a entrar.');
       if (/festivos|previos|calendarios/i.test(r.error.message || '')) throw new Error('Falta actualizar la base de datos: ejecuta el nuevo supabase.sql en Supabase.');
       throw traducir(r.error);
@@ -519,7 +662,8 @@ class SupaBackend {
   async addEntries(lista) { const d = await this.q(this.sb.from('registros').insert(lista).select('id')); return (d || []).map(x => x.id); }   // una sola petición: o entran todos o ninguno
   deleteEntries(ids) { return this.q(this.sb.from('registros').delete().in('id', ids)); }
   setTope(anio, horas) { return this.q(this.sb.from('topes').upsert({ anio, horas })); }
-  changeReaderKey(k) { return this.q(this.sb.rpc('cambiar_clave_lectura', { p_nueva: k })); }
+  createPersonalKey(id) { return this.q(this.sb.rpc('crear_clave_personal', { p_enfermero: id })); }
+  removePersonalKey(id) { return this.q(this.sb.rpc('quitar_clave_personal', { p_enfermero: id })); }
   async changeAdminKey(k) { const { error } = await this.sb.auth.updateUser({ password: k }); if (error) throw traducir(error); }
   async saveCalendar(anio, lista, revisado) {
     await this.q(this.sb.from('festivos').upsert(lista, { onConflict: 'fecha', ignoreDuplicates: true }));
@@ -540,7 +684,7 @@ class SupaBackend {
 // =====================================================================
 //  ESTADO Y CÁLCULOS
 // =====================================================================
-const nuevoSorteo = () => ({ turnos: [], cand: new Set(), modo: 'estricto', pasarObjetivo: false, turnoSel: 'M', fechaSel: null, res: null, k: 0 });
+const nuevoSorteo = () => ({ turnos: [], cand: new Set(), modo: 'estricto', pasarObjetivo: false, turnoSel: 'M', mes: null, res: null, k: 0 });
 const S = { rol: null, per: PERIODO_ACTUAL, data: null, q: '', orden: 'mas', verArchivados: false, hoja: null, cargadoEn: 0, sorteo: nuevoSorteo(), ap: { fecha: null, turno: 'M' }, autoCal: new Set(), editFest: false };
 let B = null;
 const esAdmin = () => S.rol === 'admin';
@@ -590,11 +734,12 @@ function pintarLogin(err = '') {
       <label for="clave" style="color:var(--ink);font-size:18px">Escribe tu clave</label>
       <div class="pass"><input id="clave" name="clave" type="password" autocomplete="current-password" required>
         <button type="button" class="btn btn-ghost sm" data-a="ver-clave" aria-controls="clave">Mostrar</button></div>
+      <p class="small mut" style="margin-top:-6px">Cada persona tiene su propia clave y solo ve sus horas. Te la da quien administra la app.</p>
       <label class="check"><input id="recordar" name="recordar" type="checkbox" checked> No volver a pedirla en este dispositivo</label>
       <button class="btn btn-red big" type="submit">Entrar</button>
       <p class="err" role="alert">${esc(err)}</p>
     </form>
-    ${B?.demo ? `<p class="demo-note"><b>Modo demo</b>: datos inventados, guardados solo en este navegador.<br>Clave de administración: <b>admin1234</b><br>Clave de consulta: <b>lectura1234</b></p>` : ''}
+    ${B?.demo ? `<p class="demo-note"><b>Modo demo</b>: datos inventados, guardados solo en este navegador.<br>Clave de administración: <b>admin1234</b><br>Clave personal de ejemplo (Ana Castro): <b>${DEMO_CLAVE}</b></p>` : ''}
   </main>`;
   setTimeout(() => document.getElementById('clave')?.focus(), 30);
 }
@@ -604,15 +749,12 @@ function pintarError(msg) {
     <button class="btn" data-a="recargar">Volver a intentarlo</button> <button class="btn btn-ghost" data-a="salir">Salir</button></div></div>`;
 }
 
-function pintar() {
-  const c = calc(), adm = esAdmin(), p = S.per;
-  const pendientes = c.festivos.filter(f => f.fecha >= isoHoy()).length;
-  const revisar = adm && (S.data.calendarios || []).some(x => !x.revisado && x.anio >= p && x.anio <= p + 1);
-  app.innerHTML = `
-  <div class="wrap">
+function cabeceraApp(adm) {
+  const p = S.per;
+  return `
     <header class="top">
       <div class="brand"><span class="led" aria-hidden="true"></span>
-        <div><h1 class="dot">HORAS EXTRA</h1><p class="sub">${esc(CONFIG.UNIDAD)}<span class="sep"> · </span><span class="rol">${adm ? 'Administración' : 'Solo consulta'}</span></p></div></div>
+        <div><h1 class="dot">HORAS EXTRA</h1><p class="sub">${esc(CONFIG.UNIDAD)}<span class="sep"> · </span><span class="rol">${adm ? 'Administración' : 'Tus horas'}</span></p></div></div>
       <button class="btn btn-ghost" data-a="salir">Salir</button>
     </header>
     <nav class="periodo" aria-label="Periodo">
@@ -621,7 +763,45 @@ function pintar() {
       <button class="btn btn-ghost" data-a="per" data-d="1" aria-label="Periodo siguiente" ${p >= maxPer() ? 'disabled' : ''}><span class="w">Siguiente </span>›</button>
     </nav>
     ${p !== PERIODO_ACTUAL ? `<p class="aviso">${p < PERIODO_ACTUAL ? 'Estás viendo un periodo ya terminado.' : 'Estás viendo el periodo siguiente.'} <button class="lnk" data-a="per-hoy">Volver al periodo actual</button></p>` : ''}
-    ${B.demo ? `<p class="demo-strip">Modo demo: datos inventados, guardados solo en este navegador.</p>` : ''}
+    ${B.demo ? `<p class="demo-strip">Modo demo: datos inventados, guardados solo en este navegador.</p>` : ''}`;
+}
+
+// Vista de cada persona (clave personal): sus horas, sus turnos y una comparación con medias del equipo, sin nombres.
+function pintarPersonal() {
+  const c = calc(), e = c.todos.find(x => x.id === S.data.yo) || c.todos[0], q = S.data.equipo;
+  if (!e) { app.innerHTML = `<div class="wrap">${cabeceraApp(false)}<p class="empty">No hay datos.</p></div>`; return; }
+  const n = v => fmt(Math.round(Number(v) * 10) / 10);
+  const cmp = `
+    <section class="box cmp-box" aria-labelledby="cmp-h">
+      <h3 id="cmp-h">Tú y tu equipo</h3>
+      ${q ? `<table class="cmp"><thead><tr><th></th><th>Tú</th><th>Media del equipo</th></tr></thead><tbody>
+          <tr><th>Horas</th><td>${fmt(e.h)}</td><td>${n(q.media_h)}</td></tr>
+          <tr><th>Festivos</th><td>${e.f}</td><td>${n(q.media_f)}</td></tr>
+          <tr><th>Fines de semana</th><td>${e.w}</td><td>${n(q.media_w)}</td></tr></tbody></table>
+        <p class="small" style="font-size:17px">Han llegado a las ${fmt(c.objetivo)} h: <b>${q.llegados} de ${q.personas}</b> personas.</p>`
+        : '<p class="small mut">Con menos de 3 personas en el equipo no se muestran medias, porque se podrían deducir las horas de otra persona.</p>'}
+      <p class="small mut">Son medias de todo el equipo, sin nombres: nadie puede ver las horas de otra persona, y tú tampoco las de los demás.</p>
+    </section>`;
+  app.innerHTML = `
+  <div class="wrap">
+    ${cabeceraApp(false)}
+    <section class="yo" aria-labelledby="yo-n">
+      <p class="lbl">Hola,</p><h2 id="yo-n">${esc(e.nombre)}</h2>
+      ${fichaHTML(e, c, false, cmp)}
+    </section>
+    <div class="acciones"><button class="btn btn-ghost big" data-a="festivos">Ver festivos</button></div>
+    <footer class="foot"><span>Actualizado a las ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })} · <button class="lnk" data-a="recargar">Actualizar</button></span><span>El registro oficial es el del hospital</span></footer>
+  </div>`;
+}
+
+function pintar() {
+  if (!esAdmin()) { pintarPersonal(); return; }
+  const c = calc(), adm = esAdmin(), p = S.per;
+  const pendientes = c.festivos.filter(f => f.fecha >= isoHoy()).length;
+  const revisar = adm && (S.data.calendarios || []).some(x => !x.revisado && x.anio >= p && x.anio <= p + 1);
+  app.innerHTML = `
+  <div class="wrap">
+    ${cabeceraApp(adm)}
     <div class="acciones">
       ${adm ? `<button class="btn btn-red big" data-a="apuntar">Apuntar horas</button>
       <button class="btn big" data-a="sorteo">Sortear turnos</button>` : ''}
@@ -683,7 +863,14 @@ function pintarLista(c = calc()) {
 }
 
 // ---------- hojas ----------
-function cerrarHoja() { S.hoja = null; document.querySelector('.ov:not(.ov-top)')?.remove(); }
+function cerrarHoja(desdeHistorial) {
+  const pagina = S.hoja?.tipo === 'sorteo';
+  if (pagina) S.sorteo = nuevoSorteo();   // el sorteo empieza de cero cada vez
+  S.hoja = null; document.querySelector('.ov:not(.ov-top)')?.remove();
+  if (pagina && desdeHistorial !== true && history.state?.hx === 'pagina') history.back();
+}
+// El sorteo es una página: el botón «Atrás» del móvil o del navegador la cierra.
+window.addEventListener('popstate', () => { if (S.hoja?.tipo === 'sorteo') cerrarHoja(true); });
 function montarHoja(html, foco) {
   let o = document.querySelector('.ov:not(.ov-top)');
   const nueva = !o;
@@ -692,6 +879,7 @@ function montarHoja(html, foco) {
     o.addEventListener('click', ev => { if (ev.target === o) cerrarHoja(); });
     document.body.append(o);
   }
+  o.className = 'ov' + (S.hoja?.tipo === 'sorteo' ? ' pagina' : '');
   const scroll = o.firstElementChild?.scrollTop || 0;
   o.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">${html}</div>`;
   o.firstElementChild.scrollTop = scroll;
@@ -717,7 +905,7 @@ const selectorFecha = (id, valor) => `
 function pintarPista(input) {
   const p = document.querySelector(`[data-pista="${input.id}"]`); if (!p) return;
   const f = input.value, n = f && S.data ? calc().fest.get(f) : null;
-  const sel = input.form?.turno ? leerTurno(input.form) : input.id === 'st-fecha' ? { turno: S.sorteo.turnoSel, horas: TURNO[S.sorteo.turnoSel].h } : null;
+  const sel = input.form?.turno ? leerTurno(input.form) : null;
   const plus = f && sel && sel.horas > 0 ? tipoPlus(f, sel.horas, sel.turno) : null;
   p.textContent = !f ? '' : !enPeriodo(f, S.per) ? `Ese día es de otro periodo (${nombreP(periodoDe(f))}). Cambia de periodo arriba para apuntarlo.`
     : [n ? `Es festivo (${n}).` : '', plus ? `Es ${plus}: se cobra más.` : ''].filter(Boolean).join(' ');
@@ -739,27 +927,25 @@ function formApuntar(id) {
     <h3>Apuntar horas a esta persona</h3>
     ${selectorFecha('reg-fecha', S.ap.fecha || fechaDefecto())}
     ${selectorHoras(S.ap.turno)}
-    <label>Nota (opcional; la ve todo el equipo)<input name="nota" maxlength="200" placeholder="Por ejemplo: cubre una baja"></label>
+    <label>Nota (opcional; la ve esa persona)<input name="nota" maxlength="200" placeholder="Por ejemplo: cubre una baja"></label>
     <button class="btn btn-red big" type="submit">Guardar</button>
   </form>`;
 }
 
-function hojaPersona(id, foco) {
-  const c = calc(), e = c.todos.find(x => x.id === id);
-  if (!e) { cerrarHoja(); return; }
-  const adm = esAdmin(), over = r2(e.h) >= r2(c.objetivo);
+function fichaHTML(e, c, adm, tras = '') {   // «tras»: algo que se enseña justo después de la línea de puntos
+  const id = e.id, over = r2(e.h) >= r2(c.objetivo);
   const regs = S.data.registros.filter(r => r.enfermero_id === id).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id - a.id);
   const orden = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0];               // de febrero a enero
   const meses = Array(12).fill(0); for (const r of regs) meses[Number(r.fecha.slice(5, 7)) - 1] += Number(r.horas);
   const max = Math.max(...meses, 1), mesHoy = S.per === PERIODO_ACTUAL ? new Date().getMonth() : -1;
   const fesHechos = [...new Set(regs.filter(r => c.fest.has(r.fecha)).map(r => r.fecha))].sort();
   const findes = regs.filter(r => tipoPlus(r.fecha, r.horas, r.turno)).sort((a, b) => a.fecha.localeCompare(b.fecha));
-  montarHoja(`
-    ${cabecera(esc(e.nombre), `Periodo ${nombreP(S.per)}${e.activo ? '' : ' · archivada'}`)}
+  return `
     <div class="sh-sum"><b class="${over ? 'red' : ''}">${fmt(e.h)} h</b> <span class="mut">de ${fmt(c.objetivo)} h</span></div>
     <p class="small" style="font-size:18px;margin-top:-8px">${estadoHoras(e.h, c.objetivo)}</p>
     ${regs.length ? `<p class="small mut" style="font-size:16px;margin-top:-8px">${resumenTurnos(regs)}</p>` : ''}
     <div class="${over ? 'over' : ''}"><span class="bar" aria-hidden="true">${puntos(e.h, c.objetivo)}</span></div>
+    ${tras}
     <div class="box">
       <h3>Turnos que se cobran más</h3>
       <p class="small" style="font-size:17px"><b>Festivos: ${fesHechos.length}.</b> ${fesHechos.length ? fesHechos.map(f => `${fechaCorta(f)} (${esc(c.fest.get(f))})`).join(', ') + '.' : ''}</p>
@@ -770,14 +956,37 @@ function hojaPersona(id, foco) {
     </div>
     ${adm && e.activo ? formApuntar(id) : ''}
     <div><h3 style="font-size:19px;margin-bottom:6px">Horas apuntadas · ${regs.length}</h3>
-    <ul class="regs">${regs.length ? regs.map(r => `<li><span class="r-f">${fechaCorta(r.fecha)}</span><b>${fmt(r.horas)} h</b><span class="r-n">${nombreTurno(r.turno, r.horas) ? `<b class="tn">${nombreTurno(r.turno, r.horas)}</b> ` : ''}${etiquetas(r.fecha, r.horas, r.turno, c.fest)} ${esc(r.nota || '')}</span>${adm ? `<button class="btn btn-ghost sm" data-a="borrar-reg" data-id="${r.id}" aria-label="Borrar ${fmt(r.horas)} h del ${fechaCorta(r.fecha)}">Borrar</button>` : '<span></span>'}</li>`).join('') : '<li class="empty">Nada apuntado en este periodo.</li>'}</ul></div>
+    <ul class="regs">${regs.length ? regs.map(r => `<li><span class="r-f">${fechaCorta(r.fecha)}</span><b>${fmt(r.horas)} h</b><span class="r-n">${nombreTurno(r.turno, r.horas) ? `<b class="tn">${nombreTurno(r.turno, r.horas)}</b> ` : ''}${etiquetas(r.fecha, r.horas, r.turno, c.fest)} ${esc(r.nota || '')}</span>${adm ? `<button class="btn btn-ghost sm" data-a="borrar-reg" data-id="${r.id}" aria-label="Borrar ${fmt(r.horas)} h del ${fechaCorta(r.fecha)}">Borrar</button>` : '<span></span>'}</li>`).join('') : '<li class="empty">Nada apuntado en este periodo.</li>'}</ul></div>`;
+}
+
+function cajaClave(e) {
+  const desde = S.data.claves?.[e.id];
+  if (!e.activo) return `<div class="box"><h3>Clave personal</h3><p class="small mut">Archivada: su clave no vale mientras esté archivada.</p></div>`;
+  return `<div class="box clave-box">
+    <h3>Clave personal</h3>
+    ${desde ? `<p class="small" style="font-size:17px">Tiene clave desde el ${fechaTexto(String(desde).slice(0, 10))}. Con ella solo ve sus propias horas.</p>
+      <p class="small mut">Si la pierde o crees que la sabe otra persona, crea otra: la anterior dejará de valer.</p>
+      <div class="sh-act"><button class="btn btn-ghost" data-a="clave-crear" data-id="${e.id}">Crear otra clave</button><button class="btn btn-danger" data-a="clave-quitar" data-id="${e.id}">Quitar la clave</button></div>`
+           : `<p class="small" style="font-size:17px">Todavía no tiene clave, así que no puede ver sus horas.</p>
+      <div class="sh-act"><button class="btn btn-red" data-a="clave-crear" data-id="${e.id}">Crear su clave</button></div>`}
+  </div>`;
+}
+
+function hojaPersona(id, foco) {
+  const c = calc(), e = c.todos.find(x => x.id === id);
+  if (!e) { cerrarHoja(); return; }
+  const adm = esAdmin();
+  montarHoja(`
+    ${cabecera(esc(e.nombre), `Periodo ${nombreP(S.per)}${e.activo ? '' : ' · archivada'}`)}
+    ${fichaHTML(e, c, adm)}
     ${adm ? `
+    ${cajaClave(e)}
     <div class="sh-act">
       <button class="btn btn-ghost" data-a="renombrar" data-id="${id}">Cambiar el nombre</button>
       ${e.activo ? `<button class="btn btn-ghost" data-a="archivar" data-id="${id}">Archivar</button>`
                  : `<button class="btn btn-ghost" data-a="restaurar" data-id="${id}">Recuperar</button><button class="btn btn-danger" data-a="eliminar" data-id="${id}">Eliminar para siempre</button>`}
     </div>
-    <p class="small mut">Archivar sirve para quien deja la unidad: desaparece de la lista pero se guardan sus horas.</p>` : ''}
+    <p class="small mut">Archivar sirve para quien deja la unidad: desaparece de la lista, se guardan sus horas y su clave deja de valer.</p>` : ''}
   `, foco);
 }
 
@@ -795,7 +1004,7 @@ function hojaApuntar(foco) {
       </div>
       <div class="box"><h3><span class="paso">2</span>¿Qué día?</h3>${selectorFecha('ap-fecha', S.ap.fecha || fechaDefecto())}</div>
       <div class="box"><h3><span class="paso">3</span>¿Qué turno?</h3>${selectorHoras(S.ap.turno)}</div>
-      <label>Nota (opcional; la ve todo el equipo)<input name="nota" maxlength="200" placeholder="Por ejemplo: cubre una baja"></label>
+      <label>Nota (opcional; la ve esa persona)<input name="nota" maxlength="200" placeholder="Por ejemplo: cubre una baja"></label>
       <button class="btn btn-red big" type="submit">Guardar</button>
       <p class="small mut">Después de guardar puedes seguir apuntando a otra persona. Si te equivocas, pulsa «Deshacer» en el aviso de abajo.</p>
     </form>
@@ -813,27 +1022,28 @@ function hojaFestivos(foco) {
   montarHoja(`
     ${cabecera('Festivos', `Periodo ${nombreP(p)} · A Coruña`)}
     ${avisos}
-    <p class="small mut" style="font-size:16px">Nacionales, de Galicia y locales de A Coruña. Un turno cuenta como festivo si su día está en esta lista.</p>
+    <p class="small mut" style="font-size:16px">Nacionales, de Galicia y locales de A Coruña, más el 24 y el 31 de diciembre y el 5 de enero, que en la unidad se cobran como festivo. Un turno cuenta como festivo si su día está en esta lista.</p>
     ${adm ? `<button class="btn ${S.editFest ? 'btn-red' : 'btn-ghost'}" data-a="fest-editar">${S.editFest ? 'He terminado de cambiar la lista' : 'Cambiar la lista de festivos'}</button>` : ''}
     <ul class="fest">${c.festivos.map(f => {
       const rs = quien.get(f.fecha) || [], pas = f.fecha < hoy;
-      return `<li class="${pas ? 'pasado' : ''}"><span class="f-d">${fechaLarga(f.fecha)}</span><span class="f-n">${esc(f.nombre)}${f.provisional ? ' <span class="tag">calculado</span>' : ''}</span>
-        <span class="f-q">${rs.length ? `Trabajó: <b>${rs.map(r => esc(nombreDe(r.enfermero_id))).join(', ')}</b>` : pas ? 'Nadie apuntado' : 'Sin cubrir todavía'}</span>
-        ${adm && S.editFest && !f.provisional ? `<button class="btn btn-danger sm" data-a="fest-quitar" data-v="${f.fecha}" aria-label="Quitar el festivo del ${fechaLarga(f.fecha)}">Quitar</button>` : ''}</li>`;
+      return `<li class="${pas ? 'pasado' : ''}"><span class="f-d">${fechaLarga(f.fecha)}</span><span class="f-n">${esc(f.nombre)}${f.especial ? ' <span class="tag">de la unidad</span>' : f.provisional ? ' <span class="tag">calculado</span>' : ''}</span>
+        ${adm ? `<span class="f-q">${rs.length ? `Trabajó: <b>${rs.map(r => esc(nombreDe(r.enfermero_id))).join(', ')}</b>` : pas ? 'Nadie apuntado' : 'Sin cubrir todavía'}</span>`
+              : rs.length ? '<span class="f-q"><b>Lo trabajaste tú</b></span>' : ''}
+        ${adm && S.editFest && !f.provisional && !f.especial ? `<button class="btn btn-danger sm" data-a="fest-quitar" data-v="${f.fecha}" aria-label="Quitar el festivo del ${fechaLarga(f.fecha)}">Quitar</button>` : ''}</li>`;
     }).join('') || '<li class="empty">No hay festivos en este periodo.</li>'}</ul>
     ${adm && S.editFest ? `
     <form id="f-fest" class="box" autocomplete="off">
       <h3>Añadir un festivo</h3>
-      <p class="small mut">Por ejemplo, si en la unidad contáis el 24 o el 31 de diciembre como festivos.</p>
+      <p class="small mut">Por ejemplo, un festivo local nuevo u otro día que en la unidad se pague como festivo.</p>
       <div class="fila"><label>Día<input name="fecha" type="date" required min="${iniP(p)}" max="${finP(p)}"></label>
-      <label>Nombre<input name="nombre" maxlength="80" required placeholder="Nochebuena"></label></div>
+      <label>Nombre<input name="nombre" maxlength="80" required placeholder="Nombre del festivo"></label></div>
       <button class="btn" type="submit">Añadir festivo</button>
     </form>` : ''}
-    <div class="box">
+    ${adm ? `<div class="box">
       <h3>Reparto de los turnos que se cobran más</h3>
       <p class="small mut">Festivos, y turnos de fin de semana (domingo de día, noche de viernes y noche de sábado) de este periodo. De quien menos ha hecho a quien más.</p>
       <ul class="reparto">${reparto.map(e => `<li><span>${esc(e.nombre)}</span><span>Festivos <b>${e.f}</b> · Fin de semana <b>${e.w}</b></span></li>`).join('')}</ul>
-    </div>
+    </div>` : ''}
   `, foco);
 }
 
@@ -852,12 +1062,14 @@ function hojaAjustes(foco) {
       <div class="fila"><label>Horas por persona<input name="tope" inputmode="decimal" required value="${fmt(c.objetivo)}"></label><button class="btn btn-red" type="submit">Guardar</button></div>
       <p class="small mut">Se aplica también a los periodos siguientes que no tengan uno propio.</p>
     </form>
-    <form id="f-clave-l" class="box" autocomplete="off">
-      <h3>Clave de consulta (la del equipo)</h3>
-      <label>Nueva clave<input name="k" type="password" minlength="8" required autocomplete="new-password"></label>
-      <button class="btn" type="submit">Cambiar la clave del equipo</button>
-      <p class="small mut">Mínimo 8 caracteres y distinta de la tuya. Quien tenga la antigua tendrá que escribir la nueva.</p>
-    </form>
+    ${(() => { const act = S.data.enfermeros.filter(e => e.activo), sin = act.filter(e => !S.data.claves?.[e.id]); return `
+    <div class="box">
+      <h3>Claves personales</h3>
+      <p class="small" style="font-size:17px"><b>${act.length - sin.length} de ${act.length}</b> personas tienen su clave. Cada una entra con la suya y solo ve sus propias horas.</p>
+      ${sin.length ? `<p class="small mut">Sin clave todavía (toca un nombre para crearla):</p>
+        <div class="chips">${sin.map(e => `<button class="chip fes" data-a="abrir" data-id="${e.id}">${esc(e.nombre)}</button>`).join('')}</div>` : ''}
+      <p class="small mut">Las claves se crean en la ficha de cada persona. Por seguridad, solo se ven una vez: si alguien la pierde, crea otra.</p>
+    </div>`; })()}
     <form id="f-clave-a" class="box">
       <h3>Tu clave de administración</h3>
       <label>Nueva clave<input name="k1" type="password" minlength="8" required autocomplete="new-password"></label>
@@ -941,19 +1153,36 @@ function sortear() {
 function textoSorteo(r) {
   return [`Turnos a cubrir · sorteo del ${r.cuando.toLocaleDateString('es-ES')}`, '',
     ...r.filas.map(f => `${fechaLarga(f.fecha)} · ${textoTurno(f.turno, f.horas)}${f.festivo ? `, festivo (${f.festivo})` : ''}${f.plus ? ', se cobra más' : ''} → ${f.id ? nombreDe(f.id) : 'sin asignar'}`), '',
-    'Criterio: cada turno va a quien menos horas lleva. Los que se cobran más (festivos, domingos de día y noches de viernes y sábado) van primero a quien menos de ese tipo ha hecho en este periodo. Los empates los decide el azar.'].join('\n');
+    'Criterio: cada turno va a quien menos horas lleva. Los que se cobran más (festivos, también el 24 y el 31 de diciembre y el 5 de enero, domingos de día y noches de viernes y sábado) van primero a quien menos de ese tipo ha hecho en este periodo. Los empates los decide el azar.'].join('\n');
 }
 
-// Próximos turnos de fin de semana que se cobran más (para añadirlos al sorteo con un toque).
-function proximosFinde(c, turnoDia) {
-  const out = []; let d = isoHoy() < iniP(S.per) ? iniP(S.per) : isoHoy();
-  for (let i = 0; i < 16 && out.length < 6; i++, d = masDias(d, 1)) {
-    if (!enPeriodo(d, S.per)) break;
-    const dia = deIso(d).getDay();
-    if (dia === 5 || dia === 6) out.push({ fecha: d, turno: 'N' });
-    if (dia === 0) out.push({ fecha: d, turno: turnoDia });
+// ---------- página del sorteo ----------
+// Flujo: 1) eliges el turno y tocas los días en el calendario (se añaden al momento), 2) marcas quién puede,
+// 3) «Sortear y apuntar»: el resultado se guarda en el momento, así que vale el primero (no hay «volver a sortear»).
+// Si hubo un error, «Deshacer este sorteo» borra esos turnos. Al salir de la página, el sorteo empieza de cero.
+const DOW = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+const mesDe = s => s.slice(0, 7);
+const cobraMas = (c, fecha, turno) => c.fest.has(fecha) || !!tipoPlus(fecha, TURNO[turno].h, turno);
+function grupos(turnos) {   // un elemento por día y turno, con cuántas personas hacen falta
+  const m = new Map();
+  for (const x of turnos) { const k = `${x.fecha}|${x.turno}`, g = m.get(k) || { fecha: x.fecha, turno: x.turno, horas: x.horas, n: 0 }; g.n++; m.set(k, g); }
+  return [...m.values()].sort((a, b) => a.fecha.localeCompare(b.fecha) || b.horas - a.horas);
+}
+function calendarioSorteo(c, st, hoy) {
+  const [y, m] = st.mes.split('-').map(Number), dias = new Date(y, m, 0).getDate(), hueco = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+  const porDia = new Map();
+  for (const x of st.turnos) { const d = porDia.get(x.fecha) || {}; d[x.turno] = (d[x.turno] || 0) + 1; porDia.set(x.fecha, d); }
+  let s = DOW.map(d => `<span class="cal-dow" aria-hidden="true">${d}</span>`).join('') + '<span class="cd vacio" aria-hidden="true"></span>'.repeat(hueco);
+  for (let i = 1; i <= dias; i++) {
+    const fecha = `${y}-${pad(m)}-${pad(i)}`, dow = deIso(fecha).getDay(), fest = c.fest.get(fecha), cuenta = porDia.get(fecha) || {};
+    const on = !!cuenta[st.turnoSel], mas = cobraMas(c, fecha, st.turnoSel), hay = TURNOS.filter(x => cuenta[x.c]);
+    const desc = [fechaTexto(fecha), fest ? `festivo: ${fest}` : '', mas ? `${TURNO[st.turnoSel].n.toLowerCase()} se cobra más` : '',
+      ...hay.map(x => `${x.n.toLowerCase()} añadida${cuenta[x.c] > 1 ? ` para ${cuenta[x.c]} personas` : ''}`)].filter(Boolean).join(', ');
+    s += `<button type="button" class="cd${fest ? ' fest' : ''}${dow === 0 || dow === 6 ? ' fin' : ''}${on ? ' on' : ''}${fecha < hoy ? ' pas' : ''}${fecha === hoy ? ' hoy' : ''}" data-a="st-dia" data-v="${fecha}" aria-pressed="${on}" aria-label="${esc(desc)}">`
+      + `<span class="cd-n">${i}</span>${mas ? '<span class="cd-plus" aria-hidden="true"></span>' : ''}${fest ? `<span class="cd-f" aria-hidden="true">${esc(fest)}</span>` : ''}`
+      + `<span class="cd-b" aria-hidden="true">${hay.map(x => `<span class="bd${cobraMas(c, fecha, x.c) ? ' plus' : ''}">${x.c}${cuenta[x.c] > 1 ? `×${cuenta[x.c]}` : ''}</span>`).join('')}</span></button>`;
   }
-  return out;
+  return s;
 }
 
 function hojaSorteo(foco) {
@@ -961,65 +1190,93 @@ function hojaSorteo(foco) {
   const c = calc(), st = S.sorteo, hoy = isoHoy();
   const activos = c.activos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
   for (const id of [...st.cand]) if (!activos.some(e => e.id === id)) st.cand.delete(id);
-  st.turnos = st.turnos.filter(t => enPeriodo(t.fecha, S.per));
-  if (!st.fechaSel || !enPeriodo(st.fechaSel, S.per)) st.fechaSel = fechaDefecto();
-  const turnos = [...st.turnos].sort((a, b) => a.fecha.localeCompare(b.fecha) || b.horas - a.horas);
-  const proximos = c.festivos.filter(f => f.fecha >= hoy).slice(0, 8);
-  const findes = proximosFinde(c, st.turnoSel === 'N' ? 'H' : st.turnoSel);
+  st.turnos = st.turnos.filter(x => enPeriodo(x.fecha, S.per));
+  if (!st.mes || !enPeriodo(`${st.mes}-01`, S.per)) st.mes = mesDe(fechaDefecto());
+  const [y, m] = st.mes.split('-').map(Number), gs = grupos(st.turnos), n = st.turnos.length;
+  const nMas = st.turnos.filter(x => cobraMas(c, x.fecha, x.turno)).length, maxH = Math.max(c.objetivo, ...activos.map(e => e.h));
   const r = st.res, asign = r ? r.filas.filter(f => f.id) : [];
+  const nom = g => `${fechaLarga(g.fecha)} (${TURNO[g.turno].n.toLowerCase()})`;
   montarHoja(`
-    ${cabecera('Sortear turnos', `Periodo ${nombreP(S.per)}`)}
-    <div class="regla"><p><b>Cómo se reparte:</b> cada turno va a quien menos horas lleva.</p>
-      <p>Los turnos que <b>se cobran más</b> (festivos, domingos de día y noches de viernes y de sábado) van primero a quien menos turnos de ese tipo ha hecho este periodo; lo de periodos anteriores no cuenta. Si empatan, va quien menos horas lleva, y si aun así hay empate, decide el azar.</p>
-      <p>Nadie recibe dos turnos el mismo día ni pasa de ${fmt(c.objetivo)} h. Nada se apunta hasta que pulses «Apuntar estos turnos».</p></div>
+  <div class="pg">
+    <header class="pg-h">
+      <button class="btn btn-ghost sm" data-a="cerrar">‹ Volver</button>
+      <div><h2 id="sh-t" class="dot">SORTEO</h2><p class="lbl">Periodo ${nombreP(S.per)}<span class="pg-nota"> · el resultado se apunta en cuanto se sortea</span></p></div>
+    </header>
 
-    <section class="box">
-      <div class="st-hd"><h3><span class="paso">1</span>Turnos a cubrir${turnos.length ? ` (${turnos.length})` : ''}</h3>${turnos.length ? '<button type="button" class="lnk" data-a="st-vaciar">Quitar todos</button>' : ''}</div>
-      <form id="f-st" autocomplete="off" style="display:flex;flex-direction:column;gap:12px">
-        <div class="fila"><label>Día<input id="st-fecha" name="fecha" type="date" required value="${st.fechaSel}" min="${iniP(S.per)}" max="${finP(S.per)}"></label></div>
-        <p class="pista" data-pista="st-fecha"></p>
-        <div class="chips tchips" role="group" aria-label="Turno">${TURNOS.map(t => `<button type="button" class="chip${st.turnoSel === t.c ? ' sel' : ''}" aria-pressed="${st.turnoSel === t.c}" data-a="st-h" data-v="${t.c}">${t.n}<small>${t.h} h</small></button>`).join('')}</div>
-        <button class="btn" type="submit">Añadir este turno</button>
-      </form>
-      ${findes.length ? `<p class="small mut" style="margin-top:4px">O toca un turno de fin de semana para añadirlo:</p>
-        <div class="chips">${findes.map(f => `<button type="button" class="chip fes" data-a="st-plus" data-v="${f.fecha}" data-t="${f.turno}">+ ${fechaLarga(f.fecha)} · ${textoTurno(f.turno, TURNO[f.turno].h)}</button>`).join('')}</div>` : ''}
-      ${proximos.length ? `<p class="small mut" style="margin-top:4px">O un festivo, con el turno de ${textoTurno(st.turnoSel, TURNO[st.turnoSel].h)}:</p>
-        <div class="chips">${proximos.map(f => `<button type="button" class="chip fes" data-a="st-fes" data-v="${f.fecha}">+ ${fechaLarga(f.fecha)} · ${esc(f.nombre)}</button>`).join('')}</div>` : ''}
-      ${turnos.length ? `<ul class="st-list">${turnos.map(t => `<li><span class="st-t"><b>${fechaLarga(t.fecha)} · ${textoTurno(t.turno, t.horas)}</b>${etiquetas(t.fecha, t.horas, t.turno, c.fest) ? `<span class="st-tags">${etiquetas(t.fecha, t.horas, t.turno, c.fest)}</span>` : ''}</span><button class="btn btn-ghost sm" data-a="st-del" data-k="${t.k}" aria-label="Quitar el turno de ${textoTurno(t.turno, t.horas)} del ${fechaLarga(t.fecha)}">Quitar</button></li>`).join('')}</ul>`
-                      : '<p class="small mut">Aún no hay turnos. Si un día hacen falta dos personas, añade el turno dos veces.</p>'}
-    </section>
+    <div class="pg-grid">
+      <section class="box pg-cal" aria-labelledby="st-h1">
+        <div class="st-hd"><h3 id="st-h1"><span class="paso">1</span>¿Qué turnos hay que cubrir?</h3>${n ? '<button type="button" class="lnk" data-a="st-vaciar">Quitar todos</button>' : ''}</div>
+        <p class="pg-guia">Elige el turno y toca los días. Se añaden al momento; vuelve a tocar un día para quitarlo.</p>
+        <div class="chips tchips" role="group" aria-label="Turno que se añade al tocar un día">${TURNOS.map(x => `<button type="button" class="chip${st.turnoSel === x.c ? ' sel' : ''}" aria-pressed="${st.turnoSel === x.c}" data-a="st-h" data-v="${x.c}">${x.n}<small>${x.h} h</small></button>`).join('')}</div>
+        <div class="cal-nav">
+          <button type="button" class="btn btn-ghost sm" data-a="st-mes" data-d="-1" aria-label="Mes anterior" ${st.mes <= mesDe(iniP(S.per)) ? 'disabled' : ''}>‹</button>
+          <b aria-live="polite">${MESES[m - 1]} ${y}</b>
+          <button type="button" class="btn btn-ghost sm" data-a="st-mes" data-d="1" aria-label="Mes siguiente" ${st.mes >= mesDe(finP(S.per)) ? 'disabled' : ''}>›</button>
+        </div>
+        <div class="cal">${calendarioSorteo(c, st, hoy)}</div>
+        <p class="cal-ley"><span><i class="cd-plus" aria-hidden="true"></i>Con este turno, ese día se cobra más</span><span><b class="red">Número en rojo</b>: festivo</span></p>
+      </section>
 
-    <section class="box">
-      <div class="st-hd"><h3><span class="paso">2</span>¿Quién puede hacerlos? (${st.cand.size} de ${activos.length})</h3>
-        <span><button type="button" class="lnk" data-a="st-todos">Marcar todos</button> · <button type="button" class="lnk" data-a="st-ninguno">Ninguno</button></span></div>
-      ${activos.length ? `<ul class="st-cands">${activos.map(e => `<li><label class="check"><input type="checkbox" id="st-c-${e.id}" data-cand="${e.id}" ${st.cand.has(e.id) ? 'checked' : ''}><span class="st-c"><span class="ap-n">${esc(e.nombre)}</span><span class="mut">${fmt(e.h)} h · ${e.f} fest. · ${e.w} finde</span></span></label></li>`).join('')}</ul>`
-                       : '<p class="small mut">Primero añade personas en «Ajustes y equipo».</p>'}
-    </section>
+      <div class="pg-col">
+        <section class="box" aria-labelledby="st-h2">
+          <h3 id="st-h2" tabindex="-1">Turnos añadidos${n ? ` (${n})` : ''}</h3>
+          ${gs.length ? `<ul class="tl">${gs.map(g => { const et = etiquetas(g.fecha, g.horas, g.turno, c.fest); return `<li>
+            <span class="tl-t"><b>${fechaLarga(g.fecha)} · ${textoTurno(g.turno, g.horas)}</b>${et ? `<span class="st-tags">${et}</span>` : ''}</span>
+            <span class="tl-c"><span class="lbl">Personas</span>
+              <button type="button" class="mini" data-a="st-menos" data-v="${g.fecha}" data-t="${g.turno}" aria-label="Una persona menos el ${nom(g)}" ${g.n < 2 ? 'disabled' : ''}>−</button>
+              <output>${g.n}</output>
+              <button type="button" class="mini" data-a="st-mas" data-v="${g.fecha}" data-t="${g.turno}" aria-label="Una persona más el ${nom(g)}">+</button>
+              <button type="button" class="lnk" data-a="st-quitar" data-v="${g.fecha}" data-t="${g.turno}" aria-label="Quitar el turno del ${nom(g)}">Quitar</button></span>
+          </li>`; }).join('')}</ul>
+          ${nMas ? `<p class="small mut">${nMas === 1 ? 'Uno se cobra más' : `${nMas} se cobran más`}: van primero a quien menos de ese tipo lleva.</p>` : ''}`
+          : '<p class="small mut">Todavía no hay ninguno. Toca un día del calendario.</p>'}
+        </section>
 
-    <details ${st.modo !== 'estricto' || st.pasarObjetivo ? 'open' : ''}><summary>Más opciones</summary>
-      <div class="box" style="margin-top:8px">
-        <label class="check"><input type="radio" name="st-modo" value="estricto" ${st.modo === 'estricto' ? 'checked' : ''}><span>Menos horas primero <span class="mut">(recomendado)</span></span></label>
-        <label class="check"><input type="radio" name="st-modo" value="ponderado" ${st.modo === 'ponderado' ? 'checked' : ''}><span>Sorteo con papeletas <span class="mut">: todos pueden salir, pero quien menos horas tiene lleva más papeletas</span></span></label>
-        <label class="check"><input type="checkbox" id="st-pasar" ${st.pasarObjetivo ? 'checked' : ''}><span>Permitir pasar de ${fmt(c.objetivo)} h</span></label>
+        <section class="box" aria-labelledby="st-h3">
+          <div class="st-hd"><h3 id="st-h3"><span class="paso">2</span>¿Quién puede hacerlos? (${st.cand.size} de ${activos.length})</h3>
+            <span><button type="button" class="lnk" data-a="st-todos">Todos</button> · <button type="button" class="lnk" data-a="st-ninguno">Ninguno</button></span></div>
+          ${activos.length ? `<ul class="cands">${activos.map(e => `<li><label class="cand"><input type="checkbox" id="st-c-${e.id}" data-cand="${e.id}" ${st.cand.has(e.id) ? 'checked' : ''}>
+            <span class="cand-t"><b>${esc(e.nombre)}</b><span class="mut">${fmt(e.h)} h · ${e.f} fest. · ${e.w} finde</span><span class="hb" aria-hidden="true"><i style="width:${Math.min(100, e.h / maxH * 100).toFixed(1)}%"></i></span></span></label></li>`).join('')}</ul>`
+                           : '<p class="small mut">Primero añade personas en «Ajustes y equipo».</p>'}
+          <details ${st.modo !== 'estricto' || st.pasarObjetivo ? 'open' : ''}><summary>Más opciones</summary>
+            <div class="opc">
+              <label class="check"><input type="radio" name="st-modo" value="estricto" ${st.modo === 'estricto' ? 'checked' : ''}><span>Menos horas primero <span class="mut">(recomendado)</span></span></label>
+              <label class="check"><input type="radio" name="st-modo" value="ponderado" ${st.modo === 'ponderado' ? 'checked' : ''}><span>Sorteo con papeletas <span class="mut">: todos pueden salir, pero quien menos horas tiene lleva más papeletas</span></span></label>
+              <label class="check"><input type="checkbox" id="st-pasar" ${st.pasarObjetivo ? 'checked' : ''}><span>Permitir pasar de ${fmt(c.objetivo)} h</span></label>
+            </div>
+          </details>
+        </section>
+
+        <details class="box regla-d"><summary>Cómo se reparte</summary>
+          <div class="regla"><p>Cada turno va a quien menos horas lleva.</p>
+            <p>Los que <b>se cobran más</b> (festivos, también el 24 y el 31 de diciembre y el 5 de enero, domingos de día y noches de viernes y de sábado) van primero a quien menos turnos de ese tipo ha hecho este periodo. Si empatan, va quien menos horas lleva, y si aun así hay empate, decide el azar.</p>
+            <p>Nadie recibe dos turnos el mismo día ni pasa de ${fmt(c.objetivo)} h.</p>
+            <p>El resultado se apunta en cuanto se sortea, así que vale el primero: no se puede volver a sortear.</p></div>
+        </details>
       </div>
-    </details>
-
-    <button class="btn btn-red big" data-a="st-run" ${!turnos.length || !st.cand.size ? 'disabled' : ''}>${r ? 'Volver a sortear' : 'Sortear'}</button>
-    ${!turnos.length || !st.cand.size ? `<p class="small mut" style="margin-top:-8px">Añade al menos un turno y marca al menos a una persona.</p>` : ''}
+    </div>
 
     ${r ? `
-    <section class="box st-res" id="st-res" tabindex="-1" aria-live="polite">
-      <h3>Resultado: ${asign.length} de ${r.filas.length} turnos asignados</h3>
-      <ol class="st-out">${r.filas.map(f => `<li class="${f.id ? '' : 'none'}">
-        <div class="st-row"><span>${fechaLarga(f.fecha)} · ${textoTurno(f.turno, f.horas)}${f.festivo ? ` <span class="tag">${esc(f.festivo)}</span>` : ''}${f.plus ? ` <span class="tag">${f.plus}</span>` : ''}</span><b>${f.id ? esc(nombreDe(f.id)) : 'Sin asignar'}</b></div>
-        <p class="small mut">${f.id ? `Pasa de ${fmt(f.antes)} a ${fmt(f.antes + f.horas)} h. ` : ''}${esc(f.motivo)}</p></li>`).join('')}</ol>
-      <div class="sh-act">
-        ${asign.length ? `<button class="btn btn-red" data-a="st-registrar">Apuntar estos turnos</button>` : ''}
-        <button class="btn btn-ghost" data-a="st-copiar">Copiar para WhatsApp</button>
+    <section class="box st-res" id="st-res" tabindex="-1" aria-labelledby="st-hr">
+      <h3 id="st-hr"><span class="paso">3</span>Resultado: ${r.ids ? `${plural(asign.length, 'turno apuntado', 'turnos apuntados')} de ${r.filas.length}` : r.deshecho ? 'sorteo deshecho' : `ningún turno asignado de ${r.filas.length}`}</h3>
+      ${r.ids ? `<p class="ok-msg">Ya está guardado en las horas de cada persona.</p>` : r.deshecho ? `<p class="ok-msg err-msg">Se han borrado los turnos de este sorteo. Los tienes otra vez arriba para corregir lo que haga falta.</p>` : ''}
+      <ol class="res-grid${r.deshecho ? ' deshecho' : ''}">${r.filas.map((f, i) => `<li class="rc${f.id ? '' : ' none'}" style="--i:${i}">
+        <span class="rc-w">${fechaLarga(f.fecha)} · ${textoTurno(f.turno, f.horas)}</span>
+        ${f.festivo || f.plus ? `<span class="st-tags">${f.festivo ? `<span class="tag">${esc(f.festivo)}</span>` : ''}${f.plus ? `<span class="tag">${f.plus}</span>` : ''}</span>` : ''}
+        <b class="rc-n">${f.id ? esc(nombreDe(f.id)) : 'Sin asignar'}</b>
+        <p>${f.id ? `Pasa de ${fmt(f.antes)} a ${fmt(f.antes + f.horas)} h. ` : ''}${esc(f.motivo)}</p></li>`).join('')}</ol>
+      ${r.deshecho ? '' : `<div class="sh-act">
+        <button class="btn btn-ghost big" data-a="st-copiar">Copiar para WhatsApp</button>
+        ${r.ids ? `<button class="btn btn-danger big" data-a="st-deshacer">Deshacer este sorteo</button>` : ''}
       </div>
-      <p class="small mut">«Apuntar estos turnos» suma las horas a cada persona con la fecha de su turno.</p>
+      <p class="small mut">${r.ids ? 'Si había un error (por ejemplo, alguien marcado que no podía), «Deshacer este sorteo» borra solo estos turnos y te los devuelve arriba para corregirlo.' : 'Nadie podía hacer estos turnos, así que no se ha apuntado nada.'}</p>`}
     </section>` : ''}
-  `, foco);
+
+    <div class="pg-bar"><div class="pg-bar-in">
+      <p aria-live="polite">${!n ? 'Toca los días que hay que cubrir' : !st.cand.size ? `<b>${plural(n, 'turno', 'turnos')}</b> · marca quién puede` : `<b>${plural(n, 'turno', 'turnos')}</b> · ${plural(st.cand.size, 'persona', 'personas')}`}</p>
+      <button class="btn btn-red big" data-a="st-run" ${n && st.cand.size ? '' : 'disabled'}>Sortear y apuntar</button>
+    </div></div>
+  </div>`, foco);
   if (foco === '#st-res') document.getElementById('st-res')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 }
 
@@ -1039,6 +1296,29 @@ function dialogo({ titulo, texto = '', ok = 'Aceptar', peligro = false, campo = 
     document.body.append(o);
     const inp = o.querySelector('[name=v]');
     if (inp) { inp.focus(); inp.select(); } else o.querySelector('[type=submit]').focus();
+  });
+}
+
+function mostrarClave(nombre, clave) {
+  const url = location.href.split('#')[0].split('?')[0];
+  const msg = `Hola, ${nombre.split(' ')[0]}. Esta es tu clave personal para ver tus horas extra: ${clave}\nEntra en ${url} y escríbela. Es solo tuya: no se la pases a nadie.`;
+  return new Promise(res => {
+    const o = document.createElement('div'); o.className = 'ov ov-top';
+    o.innerHTML = `<div class="sheet dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t">
+      <h2 id="dlg-t">Clave de ${esc(nombre)}</h2>
+      <p class="clave-g" aria-label="Clave: ${esc(clave.split('').join(' '))}">${esc(clave)}</p>
+      <p><b style="color:var(--ink)">Apúntala o envíasela ahora:</b> por seguridad no se puede volver a ver. Si se pierde, crea otra.</p>
+      <p class="msg-prev">${esc(msg).replace(/\n/g, '<br>')}</p>
+      <div class="row-btns"><button type="button" class="btn btn-ghost" data-x="clave">Copiar solo la clave</button><button type="button" class="btn btn-red" data-x="msg">Copiar el mensaje</button></div>
+      <button type="button" class="btn" data-x="ok">Hecho</button></div>`;
+    const previo = document.activeElement, fin = () => { o.remove(); previo?.focus?.(); res(); };
+    const copiar = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch { toast('No se pudo copiar: apúntala a mano', 'err'); } };
+    o.addEventListener('click', ev => {
+      ev.stopPropagation(); const x = ev.target.closest('[data-x]')?.dataset.x;
+      if (x === 'clave') copiar(clave, 'Clave copiada'); else if (x === 'msg') copiar(msg, 'Mensaje copiado: pégalo en un chat privado con esa persona'); else if (x === 'ok') fin();
+    });
+    o.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fin(); } });
+    document.body.append(o); o.querySelector('[data-x=msg]').focus();
   });
 }
 
@@ -1118,12 +1398,16 @@ document.addEventListener('click', async ev => {
     case 'recargar': await cargar(); if (S.data) toast('Datos actualizados'); break;
     case 'salir': await B.logout(); S.rol = null; S.data = null; S.q = ''; S.sorteo = nuevoSorteo(); S.ap = { fecha: null, turno: 'M' }; pintarLogin(); break;
     case 'abrir': S.hoja = { tipo: 'persona', id }; refrescarHoja(); break;
-    case 'cerrar': cerrarHoja(); break;
+    case 'cerrar': {
+      const n = S.hoja?.tipo === 'sorteo' ? S.sorteo.turnos.length : 0;
+      if (n && !await dialogo({ titulo: '¿Salir sin sortear?', texto: `Se borrarán ${n === 1 ? 'el turno que has añadido' : `los ${n} turnos que has añadido`}.`, ok: 'Salir' })) break;
+      cerrarHoja(); break;
+    }
     case 'apuntar': S.hoja = { tipo: 'apuntar' }; refrescarHoja(); break;
     case 'ajustes': S.hoja = { tipo: 'ajustes' }; refrescarHoja(); break;
     case 'festivos': S.hoja = { tipo: 'festivos' }; S.editFest = false; refrescarHoja(); break;
     case 'fest-editar': S.editFest = !S.editFest; refrescarHoja('[data-a=fest-editar]'); break;
-    case 'sorteo': S.hoja = { tipo: 'sorteo' }; refrescarHoja(); break;
+    case 'sorteo': S.hoja = { tipo: 'sorteo' }; try { history.pushState({ hx: 'pagina' }, ''); } catch {} refrescarHoja(); break;
     case 'pick-h': {
       const f = t.closest('form'); f.turno.value = t.dataset.v; f.otra.value = '';
       f.querySelectorAll('[data-a=pick-h]').forEach(b => { const on = b === t; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on); });
@@ -1132,7 +1416,6 @@ document.addEventListener('click', async ev => {
     }
     case 'set-fecha': {
       const i = t.closest('form').querySelector('input[type=date]'); i.value = masDias(isoHoy(), Number(t.dataset.v)); pintarPista(i);
-      if (i.id === 'st-fecha') S.sorteo.fechaSel = i.value;
       break;
     }
     case 'nuevo': {
@@ -1163,6 +1446,19 @@ document.addEventListener('click', async ev => {
       break;
     }
     case 'restaurar': await hacer(() => B.setActive(id, true), 'Recuperada'); break;
+    case 'clave-crear': {
+      const e = S.data.enfermeros.find(x => x.id === id); if (!e) break;
+      if (S.data.claves?.[id] && !await dialogo({ titulo: `¿Crear otra clave para ${e.nombre}?`, texto: 'La que tiene ahora dejará de valer. Tendrás que darle la nueva.', ok: 'Crear otra' })) break;
+      const k = await hacer(() => B.createPersonalKey(id), null, '[data-a=clave-crear]');
+      if (typeof k === 'string') await mostrarClave(e.nombre, k);
+      break;
+    }
+    case 'clave-quitar': {
+      const e = S.data.enfermeros.find(x => x.id === id); if (!e) break;
+      if (await dialogo({ titulo: `¿Quitar la clave de ${e.nombre}?`, texto: 'Dejará de poder ver sus horas hasta que le crees otra.', ok: 'Quitar', peligro: true }))
+        await hacer(() => B.removePersonalKey(id), 'Clave quitada', '[data-a=clave-crear]');
+      break;
+    }
     case 'eliminar': {
       const e = S.data.enfermeros.find(x => x.id === id);
       if (await dialogo({ titulo: '¿Eliminar para siempre?', texto: `Se borrará a ${e.nombre} y todas sus horas de todos los periodos. No se puede deshacer.`, ok: 'Eliminar', peligro: true })) {
@@ -1200,34 +1496,50 @@ document.addEventListener('click', async ev => {
       }
       break;
     // --- sorteo ---
-    case 'st-h': {
-      const f = document.getElementById('st-fecha'); if (f?.value) S.sorteo.fechaSel = f.value;
-      S.sorteo.turnoSel = t.dataset.v; refrescarHoja(`[data-a=st-h][data-v="${t.dataset.v}"]`); break;
+    case 'st-h': S.sorteo.turnoSel = t.dataset.v; refrescarHoja(`[data-a=st-h][data-v="${t.dataset.v}"]`); break;
+    case 'st-dia': {   // añade o quita el turno elegido en ese día
+      const st = S.sorteo, f = t.dataset.v, tu = TURNO[st.turnoSel], es = x => x.fecha === f && x.turno === tu.c;
+      if (st.turnos.some(es)) st.turnos = st.turnos.filter(x => !es(x)); else st.turnos.push({ k: ++st.k, fecha: f, turno: tu.c, horas: tu.h });
+      st.res = null; refrescarHoja(`[data-a=st-dia][data-v="${f}"]`); break;
     }
-    case 'st-fes': {
-      const st = S.sorteo; st.turnos.push({ k: ++st.k, fecha: t.dataset.v, turno: st.turnoSel, horas: TURNO[st.turnoSel].h }); st.res = null;
-      toast(`Añadido: ${fechaLarga(t.dataset.v)}, ${textoTurno(st.turnoSel, TURNO[st.turnoSel].h)}`); refrescarHoja(`[data-a=st-fes][data-v="${t.dataset.v}"]`); break;
+    case 'st-mes': {
+      const st = S.sorteo, [y, m] = st.mes.split('-').map(Number), nuevo = iso(new Date(y, m - 1 + Number(t.dataset.d), 1)).slice(0, 7);
+      if (enPeriodo(`${nuevo}-01`, S.per)) st.mes = nuevo;
+      refrescarHoja(`[data-a=st-mes][data-d="${t.dataset.d}"]:not(:disabled)`); break;
     }
-    case 'st-plus': {
-      const st = S.sorteo, tu = TURNO[t.dataset.t]; st.turnos.push({ k: ++st.k, fecha: t.dataset.v, turno: tu.c, horas: tu.h }); st.res = null;
-      toast(`Añadido: ${fechaLarga(t.dataset.v)}, ${tipoPlus(t.dataset.v, tu.h, tu.c)}`); refrescarHoja(`[data-a=st-plus][data-v="${t.dataset.v}"][data-t="${tu.c}"]`); break;
+    case 'st-mas': { const st = S.sorteo, tu = TURNO[t.dataset.t]; st.turnos.push({ k: ++st.k, fecha: t.dataset.v, turno: tu.c, horas: tu.h }); st.res = null; refrescarHoja(`[data-a=st-mas][data-v="${t.dataset.v}"][data-t="${tu.c}"]`); break; }
+    case 'st-menos': {
+      const st = S.sorteo, es = x => x.fecha === t.dataset.v && x.turno === t.dataset.t, i = st.turnos.findLastIndex(es);
+      if (i >= 0 && st.turnos.filter(es).length > 1) st.turnos.splice(i, 1);
+      st.res = null; refrescarHoja(`[data-a=st-menos][data-v="${t.dataset.v}"][data-t="${t.dataset.t}"]:not(:disabled)`); break;
     }
-    case 'st-del': S.sorteo.turnos = S.sorteo.turnos.filter(x => x.k !== Number(t.dataset.k)); S.sorteo.res = null; refrescarHoja('#st-fecha'); break;
-    case 'st-vaciar': S.sorteo.turnos = []; S.sorteo.res = null; refrescarHoja('#st-fecha'); break;
+    case 'st-quitar': { const st = S.sorteo; st.turnos = st.turnos.filter(x => !(x.fecha === t.dataset.v && x.turno === t.dataset.t)); st.res = null; refrescarHoja('#st-h2'); break; }
+    case 'st-vaciar': S.sorteo.turnos = []; S.sorteo.res = null; refrescarHoja('#st-h2'); break;
     case 'st-todos': S.sorteo.cand = new Set(calc().activos.map(e => e.id)); S.sorteo.res = null; refrescarHoja('[data-a=st-todos]'); break;
     case 'st-ninguno': S.sorteo.cand = new Set(); S.sorteo.res = null; refrescarHoja('[data-a=st-ninguno]'); break;
-    case 'st-run': S.sorteo.res = sortear(); refrescarHoja('#st-res'); break;
+    case 'st-run': {
+      const st = S.sorteo, n = st.turnos.length;
+      if (!n || !st.cand.size) break;
+      if (!await dialogo({ titulo: '¿Sortear y apuntar?', texto: `Se van a sortear ${plural(n, 'turno', 'turnos')} entre ${plural(st.cand.size, 'persona', 'personas')} y el resultado se apuntará directamente en las horas. No se puede volver a sortear; si hay un error, podrás deshacerlo.`, ok: 'Sortear y apuntar' })) break;
+      const r = sortear(), lista = r.filas.filter(f => f.id).map(f => ({ enfermero_id: f.id, fecha: f.fecha, horas: f.horas, turno: f.turno, nota: 'Sorteo' }));
+      if (lista.length) {
+        const ids = await hacer(() => B.addEntries(lista), `${plural(lista.length, 'turno apuntado', 'turnos apuntados')}`);
+        if (!ids) break;                     // no se pudo guardar: no se enseña ningún resultado
+        r.ids = Array.isArray(ids) ? ids : [];
+      }
+      r.turnos = st.turnos; st.turnos = []; st.res = r;
+      refrescarHoja('#st-res'); break;
+    }
+    case 'st-deshacer': {
+      const st = S.sorteo, r = st.res; if (!r?.ids) break;
+      const h = r.filas.filter(f => f.id).reduce((s, f) => s + f.horas, 0);
+      if (!await dialogo({ titulo: '¿Deshacer este sorteo?', texto: `Se borrarán ${plural(r.ids.length, 'turno', 'turnos')} (${fmt(h)} h en total) que se acaban de apuntar.`, ok: 'Deshacer', peligro: true })) break;
+      if (await hacer(() => B.deleteEntries(r.ids), 'Sorteo deshecho')) { st.turnos = r.turnos; r.ids = null; r.deshecho = true; refrescarHoja('#st-res'); }
+      break;
+    }
     case 'st-copiar':
       try { await navigator.clipboard.writeText(textoSorteo(S.sorteo.res)); toast('Copiado. Ya puedes pegarlo en WhatsApp'); } catch { toast('No se pudo copiar', 'err'); }
       break;
-    case 'st-registrar': {
-      const lista = S.sorteo.res.filas.filter(f => f.id).map(f => ({ enfermero_id: f.id, fecha: f.fecha, horas: f.horas, turno: f.turno, nota: 'Sorteo' }));
-      const h = lista.reduce((s, x) => s + x.horas, 0);
-      if (!await dialogo({ titulo: '¿Apuntar estos turnos?', texto: `Se apuntarán ${plural(lista.length, 'turno', 'turnos')} (${fmt(h)} h en total) a las personas elegidas, con la fecha de cada turno.`, ok: 'Apuntar' })) break;
-      const ok = await hacer(() => B.addEntries(lista), `${plural(lista.length, 'turno apuntado', 'turnos apuntados')}`, null, deshacer);
-      if (ok) { S.sorteo.turnos = []; S.sorteo.res = null; refrescarHoja(); }
-      break;
-    }
   }
 });
 
@@ -1250,13 +1562,7 @@ document.addEventListener('submit', async ev => {
   if (!esAdmin()) return;
   if (btn) btn.disabled = true;
   try {
-    if (f.id === 'f-st') {
-      const fecha = f.fecha.value;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha) || !enPeriodo(fecha, S.per)) { toast(`Elige un día del periodo ${nombreP(S.per)}`, 'err'); return; }
-      const st = S.sorteo;
-      st.turnos.push({ k: ++st.k, fecha, turno: st.turnoSel, horas: TURNO[st.turnoSel].h }); st.fechaSel = fecha; st.res = null;
-      refrescarHoja('#st-fecha');
-    } else if (f.id === 'f-ap') {
+    if (f.id === 'f-ap') {
       const sel = f.querySelector('[name=ap-id]:checked');
       const ok = await guardarHoras(f, sel ? Number(sel.value) : null);
       if (ok) { refrescarHoja('#ap-buscar'); }
@@ -1270,10 +1576,6 @@ document.addEventListener('submit', async ev => {
       const v = parseH(f.tope.value);
       if (!(v > 0 && v <= 2000)) { toast('Escribe un número de horas válido', 'err'); return; }
       await hacer(() => B.setTope(S.per, Math.round(v * 100) / 100), `Objetivo del periodo ${nombreP(S.per)}: ${fmt(v)} h`);
-    } else if (f.id === 'f-clave-l') {
-      const k = f.k.value;
-      if (k.length < 8) { toast('La clave necesita al menos 8 caracteres', 'err'); return; }
-      if (await hacer(() => B.changeReaderKey(k), 'Clave del equipo cambiada')) f.reset();
     } else if (f.id === 'f-clave-a') {
       if (f.k1.value !== f.k2.value) { toast('Las dos claves no son iguales', 'err'); return; }
       if (f.k1.value.length < 8) { toast('La clave necesita al menos 8 caracteres', 'err'); return; }
@@ -1297,12 +1599,11 @@ document.addEventListener('change', ev => {
   if (t.id === 'orden') { S.orden = t.value; pintarLista(); }
   if (t.id === 'ver-arch') { S.verArchivados = t.checked; pintarLista(); }
   if (t.type === 'date') pintarPista(t);
-  if (t.id === 'st-fecha' && t.value) st.fechaSel = t.value;
   if (t.dataset.cand) { const id = Number(t.dataset.cand); t.checked ? st.cand.add(id) : st.cand.delete(id); st.res = null; refrescarHoja('#' + t.id); }
   if (t.name === 'st-modo') { st.modo = t.value; st.res = null; refrescarHoja(`[name=st-modo][value=${t.value}]`); }
   if (t.id === 'st-pasar') { st.pasarObjetivo = t.checked; st.res = null; refrescarHoja('#st-pasar'); }
 });
-document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.hoja) cerrarHoja(); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.hoja) document.querySelector('.ov:not(.ov-top) [data-a=cerrar]')?.click(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.rol && !S.hoja && Date.now() - S.cargadoEn > 60000) cargar(); });
 
 // =====================================================================

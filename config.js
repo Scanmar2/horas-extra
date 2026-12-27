@@ -9,6 +9,7 @@
 window.HX_CONFIG = {
   SUPABASE_URL: 'https://rdesbdpmvevvzwtnhfpx.supabase.co',
   SUPABASE_KEY: 'sb_publishable_gdTM18XcKQaLN24gy_VwiQ_zEK3SPl0',
+  // Cuenta de administración general: puede entrar solo con su contraseña.
+  // Los responsables de cada unidad entran con su correo y no van aquí.
   ADMIN_EMAIL: 'sights_blinks.3p@icloud.com',
-  UNIDAD: 'Urgencias pediátricas',
 };

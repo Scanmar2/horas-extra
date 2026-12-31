@@ -3,8 +3,8 @@
 //  Rellena SUPABASE_URL y SUPABASE_KEY con los de tu proyecto de Supabase.
 //  Si SUPABASE_URL se deja vacío, la app arranca en MODO DEMO.
 //
-//  Este archivo va junto a index.html. Cuando haya una versión nueva
-//  de la app, solo tendrás que sustituir index.html: este se queda igual.
+//  Este archivo va junto a index.html y supabase-js-….js. Cuando haya una
+//  versión nueva de la app se sustituyen esos dos: este se queda igual.
 // =====================================================================
 window.HX_CONFIG = {
   SUPABASE_URL: 'https://rdesbdpmvevvzwtnhfpx.supabase.co',

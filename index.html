@@ -192,7 +192,7 @@ html:has(.ov){overflow:hidden}
 .dias{display:flex;flex-wrap:wrap;gap:0 22px}
 .resp{list-style:none;margin:0;padding:0}
 .resp li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:2px solid var(--line);font-size:16px}
-.resp li span{overflow-wrap:anywhere}
+.resp li span{overflow-wrap:anywhere;flex:1;min-width:0}
 
 .sheet:has(#f-unidad){padding-bottom:112px}      /* el aviso de abajo no tapa «Guardar» */
 
@@ -515,6 +515,7 @@ function nuevaClave() {
   const A = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ', b = new Uint8Array(12); crypto.getRandomValues(b);
   const s = [...b].map(x => A[x % 32]).join(''); return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8)}`;
 }
+const MIN_MEDIAS = 5;      // el mismo mínimo que en supabase.sql
 const DEMO_CLAVE = 'ANAC-2026-DEMO';
 
 // =====================================================================
@@ -633,7 +634,7 @@ class DemoBackend {
       ...this.comun(p), yo,
       enfermeros: d.enfermeros.filter(e => e.id === yo).map(e => ({ ...e })),
       registros: d.registros.filter(r => r.enfermero_id === yo && enPeriodo(r.fecha, p)).map(r => ({ ...r })),
-      equipo: per.length >= 3 ? { personas: per.length, media_h: media('h'), media_f: media('f'), media_w: media('w'), llegados: per.filter(x => r2(x.h) >= r2(obj)).length } : null,
+      equipo: per.length >= MIN_MEDIAS ? { personas: per.length, media_h: media('h'), media_f: media('f'), media_w: media('w'), llegados: per.filter(x => r2(x.h) >= r2(obj)).length } : null,
     };
   }
   async createPersonalKey(id) {
@@ -648,7 +649,7 @@ class DemoBackend {
   async addEntries(lista) { this.admin(); const ids = lista.map(r => { const id = this.db.next++; this.db.registros.push({ id, ...r }); return id; }); this.guardar(); return ids; }
   async deleteEntries(ids) { this.admin(); const s = new Set(ids); this.db.registros = this.db.registros.filter(r => !s.has(r.id)); this.guardar(); }
   async setTope(anio, horas) { this.admin(); this.uni.topes = this.uni.topes.filter(t => t.anio !== anio).concat({ anio, horas }); this.guardar(); }
-  async changeAdminKey(k) { this.admin(); if (this.quien(k)) throw new Error('Debe ser distinta de las claves personales'); this.db.claves.admin = k; this.guardar(); }
+  async changeAdminKey(actual, k) { this.admin(); if (actual !== this.db.claves.admin) throw new Error('La contraseña actual no es correcta.'); if (this.quien(k)) throw new Error('Debe ser distinta de las claves personales'); this.db.claves.admin = k; this.guardar(); }
   async saveCalendar(anio, lista, revisado) { this.admin(); const u = this.uni; for (const f of lista) if (!u.festivos.some(x => x.fecha === f.fecha)) u.festivos.push({ ...f }); u.calendarios[anio] = revisado; this.guardar(); }
   async replaceCalendar(anio, lista, revisado) { this.admin(); const u = this.uni; u.festivos = u.festivos.filter(f => !f.fecha.startsWith(anio + '-')).concat(lista.map(f => ({ ...f }))); u.calendarios[anio] = revisado; this.guardar(); }
   async addFestivo(fecha, nombre) { this.admin(); this.uni.festivos = this.uni.festivos.filter(f => f.fecha !== fecha).concat({ fecha, nombre }); this.guardar(); }
@@ -665,6 +666,21 @@ class DemoBackend {
     this.admin(); if (!activa && !this.db.unidades.some(u => u.activa && u.id !== id)) throw new Error('Es la única unidad activa: no se puede archivar.');
     this.db.unidades.find(u => u.id === id).activa = activa; this.guardar();
   }
+  async copiaUnidad(id) {
+    this.admin(); const gente = this.db.enfermeros.filter(e => e.unidad_id === id), nom = new Map(gente.map(e => [e.id, e.nombre]));
+    return { personas: gente.length, filas: this.db.registros.filter(x => nom.has(x.enfermero_id)).map(x => ({ ...x, nombre: nom.get(x.enfermero_id) })) };
+  }
+  async eliminarUnidad(id, nombre) {
+    this.admin(); const u = this.db.unidades.find(x => x.id === id);
+    if (u.activa) throw new Error('Archiva la unidad antes de eliminarla.');
+    if (norm(nombre.trim()) !== norm(u.nombre)) throw new Error('El nombre no coincide: no se ha borrado nada.');
+    const ids = new Set(this.db.enfermeros.filter(e => e.unidad_id === id).map(e => e.id));
+    this.db.registros = this.db.registros.filter(x => !ids.has(x.enfermero_id)); this.db.enfermeros = this.db.enfermeros.filter(e => !ids.has(e.id));
+    for (const k of ids) delete (this.db.personales || {})[k];
+    this.db.unidades = this.db.unidades.filter(x => x.id !== id); this.guardar();
+  }
+  async codigoResponsable() { this.admin(); return `${nuevaClave()}-${nuevaClave().slice(0, 4)}`; }      // en la demo no hay cuentas: es solo de muestra
+  async cerrarTodas() { await this.logout(); }
   async darResponsable(id, correo) { this.admin(); const a = this.db.unidades.find(u => u.id === id).admins; if (!a.some(x => x.correo === correo)) a.push({ id: correo, correo }); this.guardar(); }
   async quitarResponsable(id, usuario) { this.admin(); const u = this.db.unidades.find(u => u.id === id); u.admins = u.admins.filter(a => a.id !== usuario); this.guardar(); }
   reset() { try { localStorage.removeItem(this.KEY); } catch {} this.db = this.semilla(); this.guardar(); }
@@ -677,6 +693,8 @@ const esClaveMala = e => e && (e.code === '28P01' || /clave incorrecta/i.test(e.
 function traducir(e) {
   const m = e?.message || String(e);
   if (/fetch|network|load failed/i.test(m)) return new Error('No hay conexión con el servidor. Comprueba internet y vuelve a probar.');
+  if (/not authorized/i.test(m) && /mail/i.test(m) || e?.code === 'email_address_not_authorized') return new Error('El servidor no puede enviar correos a esa dirección. Usa un código de recuperación.');
+  if (e?.code === 'over_email_send_rate_limit' || /email rate limit/i.test(m)) return new Error('Se han enviado demasiados correos. Prueba dentro de una hora o usa un código de recuperación.');
   if (/rate limit|too many/i.test(m)) return new Error('Demasiados intentos. Espera unos minutos y vuelve a probar.');
   if (/not confirmed/i.test(m)) return new Error('La cuenta de administración no está confirmada (marca «Auto Confirm User» al crearla).');
   if (/row-level security|permission denied|solo administración/i.test(m)) return new Error('No tienes permiso para hacer esto.');
@@ -684,16 +702,40 @@ function traducir(e) {
   if (e?.code === '22023') return new Error(m);                       // mensajes escritos por la propia base de datos
   if (/check constraint|violates/i.test(m)) return new Error('Algún dato no es válido.');
   if (/reauthentication|recent/i.test(m)) return new Error('Por seguridad, sal y vuelve a entrar antes de cambiar tu clave.');
-  if (/should be different|same password/i.test(m)) return new Error('La clave nueva debe ser distinta de la actual.');
-  if (/weak|at least|characters/i.test(m)) return new Error('La clave es demasiado corta o fácil.');
+  if (/should be different|same password/i.test(m)) return new Error('La contraseña nueva debe ser distinta de la actual.');
+  if (/weak|at least|characters/i.test(m)) return new Error('La contraseña es demasiado corta o fácil.');
   return new Error(m);
 }
 class SupaBackend {
   async init() {
-    const { createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm');
+    const { createClient } = await import('./supabase-js-2.119.0.js');
     const storage = { getItem: k => Store.get(k), setItem: (k, v) => Store.set(k, v), removeItem: k => Store.del(k) };
     this.sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_KEY, { auth: { storage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+    await this.leerEnlace();
   }
+  // Enlace del correo «He olvidado mi contraseña»: trae la sesión detrás de la almohadilla (#).
+  async leerEnlace() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (!h.get('access_token') && !h.get('error_code') && !h.get('error')) return;
+    history.replaceState(null, '', location.pathname + location.search);      // que no quede en la barra ni en el historial
+    if (h.get('type') !== 'recovery' || !h.get('refresh_token')) { S.rec = 'olvido'; this.avisoEnlace = 'Ese enlace ha caducado o ya se ha usado. Pide otro.'; return; }
+    const { data, error } = await this.sb.auth.setSession({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token') });
+    S.rec = error ? 'olvido' : 'nueva';
+    if (error) this.avisoEnlace = 'Ese enlace ha caducado o ya se ha usado. Pide otro.'; else this.correoEnlace = data.user?.email || '';
+  }
+  async logoutEnlace() { if (this.correoEnlace != null) { this.correoEnlace = null; await this.sb.auth.signOut({ scope: 'local' }).catch(() => {}); } }
+  async pedirEnlace(correo) {
+    const { error } = await this.sb.auth.resetPasswordForEmail(correo, { redirectTo: location.origin + location.pathname });
+    if (error) throw traducir(error);
+  }
+  // Con el enlace del correo ya hay sesión: solo falta la contraseña.
+  async claveDeEnlace(k) {
+    const { error } = await this.sb.auth.updateUser({ password: k }); if (error) throw traducir(error);
+    try { await this.sb.auth.signOut({ scope: 'others' }); } catch {}
+    this.rol = 'admin'; return 'admin';
+  }
+  // Con un código: la base de datos pone la contraseña y dice de qué correo es.
+  async claveDeCodigo(codigo, k) { return this.login(k, false, await this.q(this.sb.rpc('restablecer_clave', { p_codigo: codigo, p_nueva: k }))); }
   async restore() {
     const { data } = await this.sb.auth.getSession();
     const u = data.session?.user;
@@ -754,7 +796,14 @@ class SupaBackend {
   setTope(anio, horas) { return this.q(this.sb.from('topes').upsert({ unidad_id: U.id, anio, horas }, { onConflict: 'unidad_id,anio' })); }
   createPersonalKey(id) { return this.q(this.sb.rpc('crear_clave_personal', { p_enfermero: id })); }
   removePersonalKey(id) { return this.q(this.sb.rpc('quitar_clave_personal', { p_enfermero: id })); }
-  async changeAdminKey(k) { const { error } = await this.sb.auth.updateUser({ password: k }); if (error) throw traducir(error); }
+  async changeAdminKey(actual, k) {
+    const { data: { session } } = await this.sb.auth.getSession();
+    const a = await this.sb.auth.signInWithPassword({ email: session?.user?.email || '', password: actual });
+    if (a.error) { if (a.error.status === 400) throw new Error('La contraseña actual no es correcta.'); throw traducir(a.error); }
+    const { error } = await this.sb.auth.updateUser({ password: k, current_password: actual }); if (error) throw traducir(error);
+    try { await this.sb.auth.signOut({ scope: 'others' }); } catch {}
+  }
+  async cerrarTodas() { const { error } = await this.sb.auth.signOut({ scope: 'global' }); if (error) throw traducir(error); await this.logout(); }
   async saveCalendar(anio, lista, revisado) {
     const unidad_id = U.id, filas = lista.map(f => ({ ...f, unidad_id }));
     await this.q(this.sb.from('festivos').upsert(filas, { onConflict: 'unidad_id,fecha', ignoreDuplicates: true }));
@@ -774,6 +823,15 @@ class SupaBackend {
   crearUnidad(nombre, copiarDe) { return this.q(this.sb.rpc('crear_unidad', { p_nombre: nombre, p_copiar_de: copiarDe })); }
   guardarUnidad(nombre, config) { return this.q(this.sb.rpc('guardar_unidad', { p_unidad: U.id, p_nombre: nombre, p_config: config })); }
   activarUnidad(id, activa) { return this.q(this.sb.rpc('activar_unidad', { p_unidad: id, p_activa: activa })); }
+  // Todas las horas de una unidad, de todos los periodos. La API da como mucho 1000 filas cada vez.
+  async copiaUnidad(id) {
+    const todo = async q => { const l = []; for (let i = 0; ; ) { const d = await this.q(q().order('id').range(i, i + 999)); l.push(...d); i += d.length; if (!d.length) return l; } };
+    const gente = await todo(() => this.sb.from('enfermeros').select('id,nombre').eq('unidad_id', id)), nom = new Map(gente.map(e => [e.id, e.nombre]));
+    const filas = await todo(() => this.sb.from('registros').select('id,enfermero_id,fecha,horas,turno,nota,enfermeros!inner(unidad_id)').eq('enfermeros.unidad_id', id));
+    return { personas: gente.length, filas: filas.map(x => ({ ...x, nombre: nom.get(x.enfermero_id) })) };
+  }
+  eliminarUnidad(id, nombre) { return this.q(this.sb.rpc('eliminar_unidad', { p_unidad: id, p_nombre: nombre })); }
+  codigoResponsable(usuario) { return this.q(this.sb.rpc('crear_codigo_recuperacion', { p_usuario: usuario })); }
   darResponsable(id, correo) { return this.q(this.sb.rpc('dar_responsable', { p_unidad: id, p_correo: correo })); }
   quitarResponsable(id, usuario) { return this.q(this.sb.rpc('quitar_responsable', { p_unidad: id, p_usuario: usuario })); }
 }
@@ -783,7 +841,7 @@ class SupaBackend {
 // =====================================================================
 const nuevoSorteo = () => ({ turnos: [], cand: new Set(), modo: 'estricto', pasarObjetivo: false, turnoSel: TURNOS[0].c, mes: null, res: null, k: 0 });
 // per y uni vacíos = el periodo en curso y la primera unidad: los concreta el servidor al cargar.
-const S = { rol: null, per: null, uni: null, pet: 0, conCorreo: false, borr: null, data: null, q: '', orden: 'mas', verArchivados: false, hoja: null, cargadoEn: 0, sorteo: nuevoSorteo(), ap: { fecha: null, turno: TURNOS[0].c }, autoCal: new Set(), editFest: false };
+const S = { rol: null, per: null, uni: null, pet: 0, conCorreo: false, rec: null, borr: null, data: null, q: '', orden: 'mas', verArchivados: false, hoja: null, cargadoEn: 0, sorteo: nuevoSorteo(), ap: { fecha: null, turno: TURNOS[0].c }, autoCal: new Set(), editFest: false };
 let B = null;
 const esAdmin = () => S.rol === 'admin';
 const maxPer = () => PERIODO_ACTUAL + (esAdmin() ? 1 : 0);
@@ -820,8 +878,50 @@ function glyph(f) {
   return `<svg class="glyph" viewBox="0 0 160 160" aria-hidden="true">${s}<text x="80" y="95" text-anchor="middle" class="g-t">+h</text></svg>`;
 }
 
-function pintarLogin(err = '') {
+// Contraseña olvidada: «olvido» pide el enlace por correo, «codigo» canjea un código y «nueva» llega desde el enlace.
+const camposNueva = () => `
+      <label>Contraseña nueva<input name="k1" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+      <label>Escríbela otra vez<input name="k2" type="password" minlength="10" maxlength="72" required autocomplete="new-password"></label>
+      <p class="small mut" style="margin-top:-6px">Al menos 10 caracteres, y que no uses en ningún otro sitio.</p>`;
+function pintarRecuperar(err = '', ok = '') {
   cerrarHoja();
+  const volver = '<button type="button" class="lnk" data-a="rec-salir">Volver a la entrada</button>';
+  const cuerpo = {
+    olvido: () => `
+    <form id="f-olvido">
+      <h2>Contraseña olvidada</h2>
+      <p class="small">Es para quien administra una unidad. Si has perdido tu clave personal, pide otra a quien administra la tuya.</p>
+      <label>Tu correo<input id="rec-1" name="correo" type="email" autocomplete="username" required></label>
+      <button class="btn btn-red big" type="submit">Enviarme un enlace</button>
+      <p class="err" role="alert">${esc(err)}</p><p class="small" role="status">${esc(ok)}</p>
+      <button type="button" class="btn btn-ghost" data-a="rec-codigo">Tengo un código</button>
+      <details class="mas"><summary>No me llega el correo</summary>
+        <p>Si eres responsable de una unidad, pide un código a la administración general: lo saca en «Unidades y responsables».</p>
+        <p>Si llevas la administración general, entra en Supabase → SQL Editor y ejecuta esta línea con tu correo. Te dará el código:</p>
+        <p class="msg-prev">select public.codigo_recuperacion('tu-correo');</p></details>
+      ${volver}
+    </form>`,
+    codigo: () => `
+    <form id="f-codigo" autocomplete="off">
+      <h2>Entrar con un código</h2>
+      <label>Código<input id="rec-1" name="codigo" required maxlength="40" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label>${camposNueva()}
+      <button class="btn btn-red big" type="submit">Guardar y entrar</button>
+      <p class="err" role="alert">${esc(err)}</p>${volver}
+    </form>`,
+    nueva: () => `
+    <form id="f-nueva">
+      <h2>Contraseña nueva</h2>
+      <p class="small" style="overflow-wrap:anywhere">Para la cuenta ${esc(B.correoEnlace)}</p>${camposNueva().replace('name="k1"', 'id="rec-1" name="k1"')}
+      <button class="btn btn-red big" type="submit">Guardar y entrar</button>
+      <p class="err" role="alert">${esc(err)}</p>${volver}
+    </form>`,
+  }[S.rec];
+  app.innerHTML = `<main class="login"><h1 class="dot">HORAS EXTRA</h1>${cuerpo()}</main>`;
+  setTimeout(() => document.getElementById('rec-1')?.focus(), 30);
+}
+
+function pintarLogin(err = '') {
+  cerrarHoja(); S.rec = null;
   const trans = Math.max(0.12, Math.min(1, (deIso(isoHoy()) - deIso(iniP(PERIODO_ACTUAL))) / 864e5 / 365));
   app.innerHTML = `
   <main class="login">
@@ -833,10 +933,11 @@ function pintarLogin(err = '') {
       <div class="pass"><input id="clave" name="clave" type="password" autocomplete="current-password" required>
         <button type="button" class="btn btn-ghost sm" data-a="ver-clave" aria-controls="clave">Mostrar</button></div>
       <p class="small mut" style="margin-top:-6px">${S.conCorreo ? 'Para quien administra una unidad.' : 'Cada persona tiene su propia clave y solo ve sus horas. Te la da quien administra tu unidad.'}</p>
-      <label class="check"><input id="recordar" name="recordar" type="checkbox" checked> No volver a pedirla en este dispositivo</label>
+      <label class="check"><input id="recordar" name="recordar" type="checkbox"><span>No volver a pedirla en este dispositivo <span class="mut">(solo si es tuyo, no en un ordenador compartido)</span></span></label>
       <button class="btn btn-red big" type="submit">Entrar</button>
       <p class="err" role="alert">${esc(err)}</p>
-      ${B?.demo ? '' : `<button type="button" class="lnk" data-a="modo-login">${S.conCorreo ? 'Entrar con mi clave personal' : 'Administro una unidad: entrar con correo'}</button>`}
+      ${B?.demo ? '' : `<button type="button" class="lnk" data-a="modo-login">${S.conCorreo ? 'Entrar con mi clave personal' : 'Administro una unidad: entrar con correo'}</button>
+      ${S.conCorreo ? '<button type="button" class="lnk" data-a="rec-olvido">He olvidado mi contraseña</button>' : ''}`}
     </form>
     ${B?.demo ? `<p class="demo-note"><b>Modo demo</b>: datos inventados, guardados solo en este navegador.<br>Clave de administración: <b>admin1234</b><br>Clave personal de ejemplo (Ana Castro): <b>${DEMO_CLAVE}</b></p>` : ''}
   </main>`;
@@ -879,7 +980,7 @@ function pintarPersonal() {
           <tr><th>Festivos</th><td>${e.f}</td><td>${n(q.media_f)}</td></tr>
           <tr><th>Fines de semana</th><td>${e.w}</td><td>${n(q.media_w)}</td></tr></tbody></table>
         <p class="small" style="font-size:17px">Han llegado a las ${fmt(c.objetivo)} h: <b>${q.llegados} de ${q.personas}</b> personas.</p>`
-        : '<p class="small mut">Con menos de 3 personas en el equipo no se muestran medias, porque se podrían deducir las horas de otra persona.</p>'}
+        : `<p class="small mut">Con menos de ${MIN_MEDIAS} personas en el equipo no se muestran medias, porque se podrían deducir las horas de otra persona.</p>`}
       <p class="small mut">Son medias de todo el equipo, sin nombres: nadie puede ver las horas de otra persona, y tú tampoco las de los demás.</p>
     </section>`;
   app.innerHTML = `
@@ -1177,11 +1278,15 @@ function hojaAjustes(foco) {
       ${S.data.general ? `<button class="btn btn-ghost" data-a="unidades">Unidades y responsables</button>` : ''}
     </div>
     <form id="f-clave-a" class="box">
-      <h3>Tu clave de administración</h3>
-      <label>Nueva clave<input name="k1" type="password" minlength="8" required autocomplete="new-password"></label>
-      <label>Escríbela otra vez<input name="k2" type="password" minlength="8" required autocomplete="new-password"></label>
-      <button class="btn" type="submit">Cambiar mi clave</button>
+      <h3>Tu contraseña de administración</h3>
+      <label>Contraseña actual<input name="k0" type="password" required autocomplete="current-password"></label>${camposNueva()}
+      <button class="btn" type="submit">Cambiar mi contraseña</button>
     </form>
+    <div class="box">
+      <h3>Sesiones abiertas</h3>
+      <p class="small mut">Si has entrado en un ordenador compartido y no recuerdas haber salido, ciérralas todas. En los demás dispositivos puede tardar hasta una hora.</p>
+      <button class="btn btn-ghost" data-a="salir-todas">Cerrar sesión en todos los dispositivos</button>
+    </div>
     <div class="box">
       <h3>Copia de los datos</h3>
       <div class="sh-act"><button class="btn btn-ghost" data-a="csv">Descargar para Excel</button><button class="btn btn-ghost" data-a="csv-copiar">Copiar</button></div>
@@ -1282,11 +1387,11 @@ function hojaUnidades(foco) {
     ${S.data.unidades.map(u => `<section class="box${u.activa ? '' : ' arch'}">
       <h3>${esc(u.nombre)}${u.activa ? '' : ' (archivada)'}</h3>
       <p class="small mut">${plural(u.personas, 'persona', 'personas')}${u.id === U.id ? ' · es la que estás viendo' : ''}</p>
-      ${u.admins.length ? `<ul class="resp">${u.admins.map(a => `<li><span>${esc(a.correo)}</span><button class="btn btn-ghost sm" data-a="resp-quitar" data-id="${u.id}" data-v="${esc(a.id)}" aria-label="Quitar a ${esc(a.correo)} de ${esc(u.nombre)}">Quitar</button></li>`).join('')}</ul>`
+      ${u.admins.length ? `<ul class="resp">${u.admins.map(a => `<li><span>${esc(a.correo)}</span><button class="btn btn-ghost sm" data-a="resp-codigo" data-id="${u.id}" data-v="${esc(a.id)}" aria-label="Código para que ${esc(a.correo)} cambie su contraseña">Código</button><button class="btn btn-ghost sm" data-a="resp-quitar" data-id="${u.id}" data-v="${esc(a.id)}" aria-label="Quitar a ${esc(a.correo)} de ${esc(u.nombre)}">Quitar</button></li>`).join('')}</ul>`
                         : '<p class="small" style="font-size:16px">Sin responsable propio: la llevas tú.</p>'}
       <div class="sh-act">${u.id === U.id ? '' : `<button class="btn btn-ghost" data-a="uni-ver" data-id="${u.id}">Ver esta unidad</button>`}
         ${u.activa ? `<button class="btn btn-ghost" data-a="resp-dar" data-id="${u.id}">Añadir responsable</button><button class="btn btn-ghost" data-a="uni-archivar" data-id="${u.id}">Archivar</button>`
-                   : `<button class="btn btn-ghost" data-a="uni-recuperar" data-id="${u.id}">Recuperar</button>`}</div>
+                   : `<button class="btn btn-ghost" data-a="uni-recuperar" data-id="${u.id}">Recuperar</button><button class="btn btn-ghost" data-a="uni-copia" data-id="${u.id}">Descargar sus horas</button><button class="btn btn-danger" data-a="uni-eliminar" data-id="${u.id}">Eliminar</button>`}</div>
     </section>`).join('')}
     <form id="f-uni-nueva" class="box" autocomplete="off">
       <h3>Añadir una unidad</h3>
@@ -1295,7 +1400,7 @@ function hojaUnidades(foco) {
       <button class="btn btn-red" type="submit">Crear la unidad</button>
       <p class="small mut">Se copian los ajustes, no las personas ni las horas. Después puedes cambiarlos.</p>
     </form>
-    <p class="small mut">Un responsable solo ve y cambia su unidad. Antes de añadirlo, crea su cuenta en Supabase: Authentication → Users → Add user, con «Auto Confirm User» marcado.</p>
+    <p class="small mut">Un responsable solo ve y cambia su unidad. Antes de añadirlo, crea su cuenta en Supabase: Authentication → Users → Add user, con «Auto Confirm User» marcado. Si olvida su contraseña, dale un código. Para eliminar una unidad, archívala primero.</p>
   `, foco);
 }
 async function verUnidad(id) {
@@ -1518,23 +1623,26 @@ function dialogo({ titulo, texto = '', ok = 'Aceptar', peligro = false, campo = 
   });
 }
 
-function mostrarClave(nombre, clave) {
-  const url = location.href.split('#')[0].split('?')[0];
-  const msg = `Hola, ${nombre.split(' ')[0]}. Esta es tu clave personal para ver tus horas extra: ${clave}\nEntra en ${url} y escríbela. Es solo tuya: no se la pases a nadie.`;
+const urlApp = () => location.href.split('#')[0].split('?')[0];
+const mostrarClave = (nombre, clave) => mostrarSecreto({ titulo: `Clave de ${nombre}`, clave, que: 'clave', aviso: 'por seguridad no se puede volver a ver. Si se pierde, crea otra.',
+  msg: `Hola, ${nombre.split(' ')[0]}. Esta es tu clave personal para ver tus horas extra: ${clave}\nEntra en ${urlApp()} y escríbela. Es solo tuya: no se la pases a nadie.` });
+const mostrarCodigo = (correo, clave) => mostrarSecreto({ titulo: `Código para ${correo}`, clave, que: 'código', aviso: 'no se puede volver a ver. Vale 24 horas y una sola vez. Asegúrate de que quien te lo pide es esa persona.',
+  msg: `Este es tu código para poner una contraseña nueva en la app de horas extra: ${clave}\nEntra en ${urlApp()} y pulsa «Administro una unidad», «He olvidado mi contraseña» y «Tengo un código». Vale 24 horas. No se lo pases a nadie.` });
+function mostrarSecreto({ titulo, clave, que, aviso, msg }) {
   return new Promise(res => {
     const o = document.createElement('div'); o.className = 'ov ov-top';
     o.innerHTML = `<div class="sheet dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t">
-      <h2 id="dlg-t">Clave de ${esc(nombre)}</h2>
-      <p class="clave-g" aria-label="Clave: ${esc(clave.split('').join(' '))}">${esc(clave)}</p>
-      <p><b style="color:var(--ink)">Apúntala o envíasela ahora:</b> por seguridad no se puede volver a ver. Si se pierde, crea otra.</p>
+      <h2 id="dlg-t" style="overflow-wrap:anywhere">${esc(titulo)}</h2>
+      <p class="clave-g" aria-label="${que}: ${esc(clave.split('').join(' '))}">${esc(clave)}</p>
+      <p><b style="color:var(--ink)">${que === 'clave' ? 'Apúntala o envíasela' : 'Apúntalo o envíaselo'} ahora:</b> ${aviso}</p>
       <p class="msg-prev">${esc(msg).replace(/\n/g, '<br>')}</p>
-      <div class="row-btns"><button type="button" class="btn btn-ghost" data-x="clave">Copiar solo la clave</button><button type="button" class="btn btn-red" data-x="msg">Copiar el mensaje</button></div>
+      <div class="row-btns"><button type="button" class="btn btn-ghost" data-x="clave">Copiar solo ${que === 'clave' ? 'la clave' : 'el código'}</button><button type="button" class="btn btn-red" data-x="msg">Copiar el mensaje</button></div>
       <button type="button" class="btn" data-x="ok">Hecho</button></div>`;
     const previo = document.activeElement, fin = () => { o.remove(); previo?.focus?.(); res(); };
     const copiar = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch { toast('No se pudo copiar: apúntala a mano', 'err'); } };
     o.addEventListener('click', ev => {
       ev.stopPropagation(); const x = ev.target.closest('[data-x]')?.dataset.x;
-      if (x === 'clave') copiar(clave, 'Clave copiada'); else if (x === 'msg') copiar(msg, 'Mensaje copiado: pégalo en un chat privado con esa persona'); else if (x === 'ok') fin();
+      if (x === 'clave') copiar(clave, 'Copiado'); else if (x === 'msg') copiar(msg, 'Mensaje copiado: pégalo en un chat privado con esa persona'); else if (x === 'ok') fin();
     });
     o.addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); fin(); } });
     document.body.append(o); o.querySelector('[data-x=msg]').focus();
@@ -1595,9 +1703,20 @@ async function hacer(fn, okMsg, foco, accion) {
   catch (e) { toast(e.message || 'No se pudo guardar', 'err'); return false; }
 }
 const deshacer = ids => ({ label: 'Deshacer', fn: () => hacer(() => B.deleteEntries(ids), 'Deshecho: se ha borrado lo que acababas de apuntar') });
+const celda = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+function bajar(texto, nombre) {
+  const url = URL.createObjectURL(new Blob([texto], { type: 'text/csv;charset=utf-8' }));
+  const l = Object.assign(document.createElement('a'), { href: url, download: nombre });
+  document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const enArchivo = t => norm(t).replace(/[^a-z0-9]+/g, '-');
+function csvUnidad(filas) {
+  const l = filas.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es') || a.fecha.localeCompare(b.fecha));
+  return '\ufeff' + ['Nombre;Fecha;Turno;Horas;Nota', ...l.map(x => [celda(x.nombre), x.fecha, celda(x.turno), String(Number(x.horas)).replace('.', ','), celda(x.nota)].join(';'))].join('\r\n');
+}
 function csv() {
   const nom = new Map(S.data.enfermeros.map(e => [e.id, e.nombre])), fest = calc().fest;
-  const txt = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
+  const txt = celda;
   const filas = [...S.data.registros].sort((a, b) => (nom.get(a.enfermero_id) || '').localeCompare(nom.get(b.enfermero_id) || '', 'es') || a.fecha.localeCompare(b.fecha));
   return '﻿' + ['Nombre;Fecha;Turno;Horas;Festivo;Fin de semana;Nota', ...filas.map(r => [txt(nom.get(r.enfermero_id)), r.fecha, txt(nombreTurno(r.turno, r.horas)), String(Number(r.horas)).replace('.', ','), txt(fest.get(r.fecha) || ''), txt(tipoPlus(r.fecha, r.horas, r.turno) || ''), txt(r.nota)].join(';'))].join('\r\n');
 }
@@ -1621,6 +1740,12 @@ document.addEventListener('click', async ev => {
   switch (a) {
     case 'ver-clave': { const i = document.getElementById('clave'); const ver = i.type === 'password'; i.type = ver ? 'text' : 'password'; t.textContent = ver ? 'Ocultar' : 'Mostrar'; i.focus(); break; }
     case 'modo-login': S.conCorreo = !S.conCorreo; pintarLogin(); break;
+    case 'rec-olvido': case 'rec-codigo': S.rec = a.slice(4); pintarRecuperar(); break;
+    case 'rec-salir': await B.logoutEnlace?.(); S.conCorreo = true; pintarLogin(); break;
+    case 'salir-todas':
+      if (!await dialogo({ titulo: '¿Cerrar todas las sesiones?', texto: 'También se cierra esta: tendrás que volver a entrar con tu contraseña.', ok: 'Cerrarlas' })) break;
+      try { await B.cerrarTodas(); Store.del('hx-unidad'); olvidar(); pintarLogin(); toast('Sesiones cerradas'); } catch (e) { toast(e.message, 'err'); }
+      break;
     case 'per': S.per = Math.max(2000, Math.min(maxPer(), S.per + Number(t.dataset.d))); S.sorteo.res = null; await cargar(); break;
     case 'per-hoy': S.per = null; await cargar(); break;
     case 'recargar': await cargar(); if (S.data) toast('Datos actualizados'); break;
@@ -1651,6 +1776,26 @@ document.addEventListener('click', async ev => {
       break;
     }
     case 'uni-recuperar': await hacer(() => B.activarUnidad(id, true), 'Unidad recuperada'); break;
+    case 'uni-copia': {
+      const u = S.data.unidades.find(x => x.id === id);
+      try { const c = await B.copiaUnidad(id); bajar(csvUnidad(c.filas), `horas-extra-${enArchivo(u.nombre)}-todo.csv`); toast(`${plural(c.filas.length, 'turno descargado', 'turnos descargados')}`); } catch (e) { toast(e.message, 'err'); }
+      break;
+    }
+    case 'uni-eliminar': {
+      const u = S.data.unidades.find(x => x.id === id); let c;
+      try { c = await B.copiaUnidad(id); } catch (e) { toast(e.message, 'err'); break; }
+      const h = c.filas.reduce((s, x) => s + Number(x.horas), 0);
+      const n = await dialogo({ titulo: `¿Eliminar ${u.nombre} para siempre?`, texto: `Se borran ${plural(c.personas, 'persona', 'personas')} y ${plural(c.filas.length, 'turno', 'turnos')} (${fmt(h)} h), con sus claves, festivos y ajustes. No se puede deshacer: si quieres conservar las horas, cancela y descárgalas antes. Para confirmar, escribe el nombre de la unidad.`, campo: { label: 'Nombre de la unidad' }, ok: 'Eliminar para siempre', peligro: true });
+      if (n == null) break;
+      await hacer(async () => { await B.eliminarUnidad(id, n); if (U.id === id) { S.uni = null; S.per = null; Store.del('hx-unidad'); } }, `${u.nombre}: eliminada`);
+      break;
+    }
+    case 'resp-codigo': {
+      const u = S.data.unidades.find(x => x.id === id), r = u.admins.find(x => x.id === t.dataset.v);
+      if (!await dialogo({ titulo: '¿Crear un código?', texto: `Con él, ${r.correo} podrá poner una contraseña nueva. Hasta que lo use, sigue valiendo la que tiene.`, ok: 'Crear código' })) break;
+      try { await mostrarCodigo(r.correo, await B.codigoResponsable(r.id)); } catch (e) { toast(e.message, 'err'); }
+      break;
+    }
     case 'resp-dar': {
       const u = S.data.unidades.find(x => x.id === id);
       const c = await dialogo({ titulo: `Responsable de ${u.nombre}`, texto: 'Escribe el correo de su cuenta. Tiene que estar creada ya en Supabase.', campo: { label: 'Correo', tipo: 'email' }, ok: 'Añadir' });
@@ -1737,14 +1882,9 @@ document.addEventListener('click', async ev => {
         await hacer(() => B.replaceCalendar(y, calendarioDe(y).lista, true), `Festivos oficiales de ${y} puestos`);
       break;
     }
-    case 'csv': {
-      try {
-        const url = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' }));
-        const l = Object.assign(document.createElement('a'), { href: url, download: `horas-extra-${norm(U.nombre).replace(/[^a-z0-9]+/g, '-')}-${nombreP(S.per)}.csv` });
-        document.body.append(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } catch { toast('No se pudo descargar; usa «Copiar»', 'err'); }
+    case 'csv':
+      try { bajar(csv(), `horas-extra-${enArchivo(U.nombre)}-${nombreP(S.per)}.csv`); } catch { toast('No se pudo descargar; usa «Copiar»', 'err'); }
       break;
-    }
     case 'csv-copiar':
       try { await navigator.clipboard.writeText(csv()); toast('Copiado'); } catch { toast('No se pudo copiar', 'err'); }
       break;
@@ -1817,6 +1957,20 @@ document.addEventListener('submit', async ev => {
     }
     return;
   }
+  if (['f-olvido', 'f-codigo', 'f-nueva'].includes(f.id)) {
+    const err = f.querySelector('.err'); err.textContent = '';
+    if (f.k1 && f.k1.value !== f.k2.value) { err.textContent = 'Las dos contraseñas no son iguales.'; return; }
+    btn.disabled = true;
+    try {
+      if (f.id === 'f-olvido') {
+        await conTiempo(B.pedirEnlace(f.correo.value.trim()), 20000);
+        f.querySelector('[role=status]').textContent = 'Si esa cuenta existe, el correo está en camino. Mira también en la carpeta de no deseados.'; return;
+      }
+      S.rol = await conTiempo(f.id === 'f-codigo' ? B.claveDeCodigo(f.codigo.value, f.k1.value) : B.claveDeEnlace(f.k1.value), 20000);
+      S.rec = null; S.per = null; S.uni = null; S.q = ''; await cargar(); if (S.data) toast('Contraseña cambiada');
+    } catch (e) { err.textContent = e.message || 'No se pudo completar'; } finally { btn.disabled = false; }
+    return;
+  }
   if (!esAdmin()) return;
   if (btn) btn.disabled = true;
   try {
@@ -1841,9 +1995,9 @@ document.addEventListener('submit', async ev => {
       if (!(v > 0 && v <= 2000)) { toast('Escribe un número de horas válido', 'err'); return; }
       await hacer(() => B.setTope(S.per, Math.round(v * 100) / 100), `Objetivo del periodo ${nombreP(S.per)}: ${fmt(v)} h`);
     } else if (f.id === 'f-clave-a') {
-      if (f.k1.value !== f.k2.value) { toast('Las dos claves no son iguales', 'err'); return; }
-      if (f.k1.value.length < 8) { toast('La clave necesita al menos 8 caracteres', 'err'); return; }
-      if (await hacer(() => B.changeAdminKey(f.k1.value), 'Tu clave ha cambiado')) f.reset();
+      if (f.k1.value !== f.k2.value) { toast('Las dos contraseñas no son iguales', 'err'); return; }
+      if (f.k1.value.length < 10) { toast('La contraseña necesita al menos 10 caracteres', 'err'); return; }
+      if (await hacer(() => B.changeAdminKey(f.k0.value, f.k1.value), 'Tu contraseña ha cambiado')) f.reset();
     }
   } finally { if (btn && document.body.contains(btn)) btn.disabled = false; }
 });
@@ -1878,6 +2032,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   try {
     B = CONFIG.SUPABASE_URL ? new SupaBackend() : new DemoBackend();
     if (B.init) await conTiempo(B.init(), 15000);
+    if (S.rec) { pintarRecuperar(B.avisoEnlace); return; }
     S.rol = await B.restore();
   } catch (e) { B ||= new DemoBackend(); pintarLogin('No se pudo conectar: ' + (e.message || e)); return; }
   if (S.rol) { if (S.rol === 'admin') S.uni = Number(Store.get('hx-unidad')) || null; await cargar(); } else pintarLogin();

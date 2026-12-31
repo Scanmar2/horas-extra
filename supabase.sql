@@ -1,5 +1,5 @@
 -- =====================================================================
---  HORAS EXTRA · Base de datos para Supabase  (versión 4.0)
+--  HORAS EXTRA · Base de datos para Supabase  (versión 4.1)
 --
 --  Sirve tanto para instalar desde cero como para ACTUALIZAR una
 --  instalación anterior: no borra ningún dato.
@@ -19,6 +19,18 @@
 --  Todo lo que ya había pasa a la primera unidad. Las claves personales
 --  siguen valiendo. La app anterior sigue funcionando con esa primera
 --  unidad mientras no se publique la nueva (salvo cambiar festivos).
+--
+--  Versión 4.1: seguridad y cuentas.
+--    · recuperar la contraseña con un código de un solo uso (apartado 8b);
+--    · eliminar del todo una unidad archivada;
+--    · solo se nombra responsable a cuentas con el correo confirmado;
+--    · medias del equipo a partir de 5 personas (antes 3);
+--    · una clave personal equivocada ya no tiene ocupada la base de datos 1 segundo.
+--
+--  ¿Has olvidado la contraseña de la administración general y no te llega el
+--  correo? Ejecuta solo esta línea en el SQL Editor, con tu correo, y usa el
+--  código en la app («He olvidado mi contraseña» → «Tengo un código»):
+--      select public.codigo_recuperacion('tu-correo@ejemplo.com');
 --
 --  Todo se ejecuta como una sola transacción: si algo falla, no cambia nada.
 -- =====================================================================
@@ -158,6 +170,16 @@ create table if not exists public.administradores (
   primary key (usuario_id, unidad_id)
 );
 
+create index if not exists administradores_unidad on public.administradores (unidad_id);
+
+-- Códigos para poner una contraseña nueva: uno por cuenta, de un solo uso y con caducidad.
+-- Igual que las claves personales, solo se guarda su huella.
+create table if not exists public.codigos_recuperacion (
+  usuario_id  uuid primary key references auth.users(id) on delete cascade,
+  codigo_hash text not null unique,
+  caduca_en   timestamptz not null
+);
+
 -- La primera unidad (solo si no hay ninguna): a ella pasa todo lo que ya existía.
 insert into public.unidades (nombre)
 select 'Urgencias pediátricas'                                   -- ◀◀ 2. nombre de la primera unidad
@@ -238,13 +260,18 @@ alter table public.registros         enable row level security;
 alter table public.topes             enable row level security;
 alter table public.festivos          enable row level security;
 alter table public.festivos_anios    enable row level security;
-alter table public.claves_personales enable row level security;   -- estas tres, sin políticas:
+alter table public.claves_personales enable row level security;   -- estas cuatro, sin políticas:
 alter table public.unidades          enable row level security;   -- nadie entra por la API,
 alter table public.administradores   enable row level security;   -- solo a través de las funciones
+alter table public.codigos_recuperacion enable row level security;
 
 revoke all on public.enfermeros, public.registros, public.topes, public.claves_personales,
-              public.festivos, public.festivos_anios, public.unidades, public.administradores from anon;
-revoke all on public.claves_personales, public.unidades, public.administradores from authenticated;
+              public.festivos, public.festivos_anios, public.unidades, public.administradores,
+              public.codigos_recuperacion from anon;
+revoke all on public.claves_personales, public.unidades, public.administradores, public.codigos_recuperacion from authenticated;
+-- Supabase da también estos permisos por defecto. La app no los usa y RLS no los limita.
+revoke truncate, trigger, references on public.enfermeros, public.registros, public.topes,
+                                        public.festivos, public.festivos_anios from authenticated;
 
 -- Permiso de la API sobre las tablas para las sesiones iniciadas. Algunos proyectos de Supabase
 -- no lo dan solo al crear tablas; sin él, la administración no podría escribir.
@@ -392,7 +419,7 @@ as $$
 $$;
 
 -- Datos de UNA persona: sus horas, sus turnos y los festivos, más medias de SU unidad SIN nombres.
--- Las medias solo se dan si la unidad tiene al menos 3 personas (con menos, se podrían deducir
+-- Las medias solo se dan si la unidad tiene al menos 5 personas (con menos, se podrían deducir
 -- las horas de otra persona).
 create or replace function public._panel_persona(p_anio int, p_id bigint)
 returns jsonb
@@ -444,7 +471,7 @@ as $$
        where r.enfermero_id = p_id
          and r.fecha >= v.ini and r.fecha < v.fin), '[]'::jsonb),
     'equipo', (
-      select case when count(*) >= 3 then jsonb_build_object(
+      select case when count(*) >= 5 then jsonb_build_object(
                'personas', count(*),
                'media_h',  round(avg(h), 1),
                'media_f',  round(avg(f), 1),
@@ -473,7 +500,8 @@ begin
     join public.unidades u on u.id = e.unidad_id and u.activa          -- y archivar la unidad, las de todos
    where c.clave_hash = public._hash_clave(p_clave);
   if v_id is null then
-    perform pg_sleep(1);                       -- frena los intentos a ciegas
+    -- Sin espera: con 60 bits al azar no se puede acertar probando, y una espera aquí dejaría
+    -- que cualquiera ocupase todas las conexiones a base de mandar claves falsas.
     raise exception 'clave incorrecta' using errcode = '28P01';
   end if;
   return public._panel_persona(public._periodo(v_unidad, p_anio), v_id);
@@ -724,8 +752,40 @@ begin
 end;
 $$;
 
+-- Eliminar una unidad con todo lo suyo (solo administración general). No se puede deshacer:
+-- por eso tiene que estar archivada antes y hay que repetir su nombre.
+create or replace function public.eliminar_unidad(p_unidad bigint, p_nombre text)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v public.unidades;
+begin
+  if not public.es_admin() then
+    raise exception 'solo administración' using errcode = '42501';
+  end if;
+  select * into v from public.unidades u where u.id = p_unidad for update;
+  if v.id is null then
+    raise exception 'Esa unidad ya no existe.' using errcode = '22023';
+  end if;
+  if v.activa then
+    raise exception 'Archiva la unidad antes de eliminarla.' using errcode = '22023';
+  end if;
+  if lower(btrim(coalesce(p_nombre, ''))) <> lower(btrim(v.nombre)) then
+    raise exception 'El nombre no coincide: no se ha borrado nada.' using errcode = '22023';
+  end if;
+  delete from public.enfermeros     e where e.unidad_id = p_unidad;     -- y con ellos, sus horas y sus claves
+  delete from public.topes          t where t.unidad_id = p_unidad;
+  delete from public.festivos       f where f.unidad_id = p_unidad;
+  delete from public.festivos_anios c where c.unidad_id = p_unidad;
+  delete from public.unidades       u where u.id = p_unidad;            -- y con ella, sus responsables (no sus cuentas)
+end;
+$$;
+
 -- Nombrar o quitar responsables (solo administración general). La cuenta tiene que existir ya
--- en Authentication → Users: aquí solo se le da acceso a la unidad.
+-- en Authentication → Users, con el correo confirmado: aquí solo se le da acceso a la unidad.
 create or replace function public.dar_responsable(p_unidad bigint, p_correo text)
 returns void
 language plpgsql
@@ -734,13 +794,18 @@ set search_path = ''
 as $$
 declare
   v_usuario uuid;
+  v_confirmado boolean;
 begin
   if not public.es_admin() then
     raise exception 'solo administración' using errcode = '42501';
   end if;
-  select s.id into v_usuario from auth.users s where lower(s.email) = lower(btrim(p_correo)) limit 1;
+  select s.id, s.email_confirmed_at is not null into v_usuario, v_confirmado from auth.users s where lower(s.email) = lower(btrim(p_correo)) limit 1;
   if v_usuario is null then
     raise exception 'No hay ninguna cuenta con ese correo. Créala primero en Supabase: Authentication → Users → Add user.' using errcode = '22023';
+  end if;
+  -- sin confirmar, podría haberla creado otra persona con un correo que no es suyo
+  if not v_confirmado then
+    raise exception 'Esa cuenta no tiene el correo confirmado. Bórrala en Supabase y créala tú con «Auto Confirm User» marcado.' using errcode = '22023';
   end if;
   insert into public.administradores (usuario_id, unidad_id) values (v_usuario, p_unidad) on conflict do nothing;
 end;
@@ -762,6 +827,98 @@ $$;
 
 
 -- ---------------------------------------------------------------------
+-- 8b. Recuperar la contraseña sin correo
+--     La app puede mandar un enlace por correo, pero el envío gratuito de Supabase solo
+--     llega a los miembros del proyecto. Para lo demás están estos códigos:
+--       codigo_recuperacion()         a mano, en el SQL Editor (sirve para cualquier cuenta que administre algo);
+--       crear_codigo_recuperacion()   desde la app: la administración general, para un responsable;
+--       restablecer_clave()           desde la app: canjea el código y pone la contraseña nueva.
+-- ---------------------------------------------------------------------
+create or replace function public.codigo_recuperacion(p_correo text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_alfa constant text := '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';     -- 32 signos: sin 0/O ni 1/I
+  v_azar bytea := extensions.gen_random_bytes(16);                -- 16 signos: 80 bits
+  v_codigo text := '';
+  v_usuario uuid;
+begin
+  select s.id into v_usuario from auth.users s
+   where lower(s.email) = lower(btrim(p_correo))
+     and (s.raw_app_meta_data ->> 'rol' = 'admin' or exists (select 1 from public.administradores a where a.usuario_id = s.id))
+   limit 1;
+  if v_usuario is null then
+    raise exception 'Ninguna cuenta con ese correo administra una unidad.' using errcode = '22023';
+  end if;
+  for i in 0..15 loop
+    v_codigo := v_codigo || substr(v_alfa, get_byte(v_azar, i) % 32 + 1, 1);
+  end loop;
+  insert into public.codigos_recuperacion (usuario_id, codigo_hash, caduca_en)
+  values (v_usuario, public._hash_clave(v_codigo), now() + interval '24 hours')
+  on conflict (usuario_id) do update set codigo_hash = excluded.codigo_hash, caduca_en = excluded.caduca_en;
+  return regexp_replace(v_codigo, '(.{4})(?=.)', '\1-', 'g');
+end;
+$$;
+
+-- Para un responsable. No vale para otra administración general: así, quien consiga
+-- entrar en una de esas cuentas no puede quedarse con las demás.
+create or replace function public.crear_codigo_recuperacion(p_usuario uuid)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_correo text;
+begin
+  if not public.es_admin() then
+    raise exception 'solo administración' using errcode = '42501';
+  end if;
+  select s.email into v_correo from auth.users s
+   where s.id = p_usuario
+     and coalesce(s.raw_app_meta_data ->> 'rol', '') <> 'admin'
+     and exists (select 1 from public.administradores a where a.usuario_id = s.id);
+  if v_correo is null then
+    raise exception 'Solo se puede crear un código para responsables de una unidad.' using errcode = '22023';
+  end if;
+  return public.codigo_recuperacion(v_correo);
+end;
+$$;
+
+-- Canjea un código: pone la contraseña nueva, cierra las sesiones que hubiera abiertas y devuelve el correo.
+create or replace function public.restablecer_clave(p_codigo text, p_nueva text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_usuario uuid;
+  v_correo text;
+begin
+  if char_length(coalesce(p_nueva, '')) < 10 or octet_length(p_nueva) > 72 then      -- 72 es el máximo que admite Supabase
+    raise exception 'La contraseña necesita entre 10 y 72 caracteres.' using errcode = '22023';
+  end if;
+  delete from public.codigos_recuperacion c
+   where c.codigo_hash = public._hash_clave(p_codigo) and c.caduca_en > now()
+  returning c.usuario_id into v_usuario;
+  if v_usuario is null then
+    raise exception 'El código no es correcto o ya no vale. Pide uno nuevo.' using errcode = '22023';
+  end if;
+  update auth.users s
+     set encrypted_password = extensions.crypt(p_nueva, extensions.gen_salt('bf', 10)), updated_at = now()
+   where s.id = v_usuario
+  returning s.email into v_correo;
+  delete from auth.sessions x where x.user_id = v_usuario;
+  return v_correo;
+end;
+$$;
+
+
+-- ---------------------------------------------------------------------
 -- 9. Quién puede llamar a cada función
 --    (Supabase concede EXECUTE a anon y authenticated por defecto: se retira aquí)
 -- ---------------------------------------------------------------------
@@ -770,18 +927,19 @@ declare f text;
 begin
   -- internas: nadie desde fuera
   foreach f in array array['_config_base()', '_config(bigint)', '_config_valida(jsonb, bigint)', '_inicio(bigint, int)', '_periodo(bigint, int)',
-                           '_tope(bigint, int)', '_panel_comun(bigint, int)', '_panel(bigint, int)', '_panel_persona(int, bigint)', '_hash_clave(text)'] loop
+                           '_tope(bigint, int)', '_panel_comun(bigint, int)', '_panel(bigint, int)', '_panel_persona(int, bigint)', '_hash_clave(text)',
+                           'codigo_recuperacion(text)'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;
   -- con sesión iniciada; cada una comprueba por dentro qué puede hacer esa cuenta
   foreach f in array array['es_admin()', 'mis_unidades()', '_unidad_defecto()', 'panel_admin(int, bigint)', 'crear_clave_personal(bigint)', 'quitar_clave_personal(bigint)',
-                           'crear_unidad(text, bigint)', 'guardar_unidad(bigint, text, jsonb)', 'activar_unidad(bigint, boolean)',
-                           'dar_responsable(bigint, text)', 'quitar_responsable(bigint, uuid)'] loop
+                           'crear_unidad(text, bigint)', 'guardar_unidad(bigint, text, jsonb)', 'activar_unidad(bigint, boolean)', 'eliminar_unidad(bigint, text)',
+                           'dar_responsable(bigint, text)', 'quitar_responsable(bigint, uuid)', 'crear_codigo_recuperacion(uuid)'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
   -- cualquiera
-  foreach f in array array['panel_personal(text, int)', 'ping()'] loop
+  foreach f in array array['panel_personal(text, int)', 'restablecer_clave(text, text)', 'ping()'] loop
     execute format('revoke execute on function public.%s from public', f);
     execute format('grant execute on function public.%s to anon, authenticated', f);
   end loop;

@@ -1,6 +1,6 @@
 // =====================================================================
 //  CONFIGURACIÓN DE LA APP
-//  Rellena estos tres valores con los de tu proyecto de Supabase.
+//  Rellena SUPABASE_URL y SUPABASE_KEY con los de tu proyecto de Supabase.
 //  Si SUPABASE_URL se deja vacío, la app arranca en MODO DEMO.
 //
 //  Este archivo va junto a index.html. Cuando haya una versión nueva
@@ -9,7 +9,7 @@
 window.HX_CONFIG = {
   SUPABASE_URL: 'https://rdesbdpmvevvzwtnhfpx.supabase.co',
   SUPABASE_KEY: 'sb_publishable_gdTM18XcKQaLN24gy_VwiQ_zEK3SPl0',
-  // Cuenta de administración general: puede entrar solo con su contraseña.
-  // Los responsables de cada unidad entran con su correo y no van aquí.
-  ADMIN_EMAIL: 'sights_blinks.3p@icloud.com',
+  // Opcional: si pones aquí el correo de la administración general, puede entrar solo con su contraseña.
+  // Vacío es más discreto (este archivo es público): se entra con «Administro una unidad: entrar con correo».
+  ADMIN_EMAIL: '',
 };
